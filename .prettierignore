@@ -1,0 +1,9 @@
+dist/
+.output/
+.wxt/
+.turbo/
+.tanstack/
+node_modules/
+coverage/
+pnpm-lock.yaml
+routeTree.gen.ts

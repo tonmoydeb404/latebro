@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 10+/11 blocks dependency build scripts unless allowed here.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  core-js: false
+
+minimumReleaseAgeExclude:
+  - '@tanstack/react-virtual@3.15.4'
+  - '@tanstack/virtual-core@3.22.2'
