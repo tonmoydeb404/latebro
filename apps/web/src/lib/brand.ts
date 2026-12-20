@@ -8,7 +8,7 @@ export const brand = {
   slug: "latebro",
   tagline: "Free tools that run in your browser",
   title: "Latebro — Free tools that run in your browser",
-  version: "1.0.2",
+  version: "1.1.0",
   description: {
     full: "Free utility tools that run entirely in your browser: JSON, YAML and XML formatters, fake data generator, JWT decoder and more. Nothing is uploaded.",
     short:

@@ -7,7 +7,7 @@ export const brand = {
   appName: "Latebro",
   slug: "latebro",
   identifier: "latebro",
-  version: "1.0.2",
+  version: "1.1.0",
   tagline: "Free tools that run in your browser",
   developer: {
     name: "Tonmoy Deb",
