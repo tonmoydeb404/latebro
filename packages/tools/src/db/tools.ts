@@ -1,4 +1,4 @@
-import { TTool } from "@workspace/tools/types/tool";
+import { TTool } from "@workspace/tools/types/tool"
 import {
   Braces,
   Calculator,
@@ -18,7 +18,7 @@ import {
   Table,
   Terminal,
   Unlock,
-} from "lucide-react";
+} from "lucide-react"
 
 export const tools: TTool[] = [
   {
@@ -168,7 +168,8 @@ export const tools: TTool[] = [
   {
     key: "page-screenshot",
     name: "Page Screenshot",
-    description: "Capture the full page, not just what fits on screen",
+    description:
+      "Capture the full page and save it framed on a backdrop of your choice",
     category: "Design",
     icon: Camera,
     color: "#2563eb",
@@ -185,4 +186,4 @@ export const tools: TTool[] = [
     runtime: "page",
     permissions: ["browsingData"],
   },
-];
+]

@@ -1,10 +1,21 @@
 import { screenshotFileName } from "@workspace/tools/lib/screenshot-core"
+import {
+  backdropCss,
+  composedSize,
+  DEFAULT_STYLE,
+  resolveShotStyle,
+  shotMarginCss,
+  SHOT_CHROME,
+} from "@workspace/tools/lib/screenshot-style"
 import { PageScreenshot } from "@workspace/tools/tools/page-screenshot"
-import type { TCaptureResult } from "@workspace/tools/types/page-bridge"
+import type {
+  TCaptureResult,
+  TShotStyle,
+} from "@workspace/tools/types/page-bridge"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Menu } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { RelatedTools } from "~/components/related-tools"
 import { createMockBridge, wait } from "~/tools/landing/mock-bridge"
@@ -23,6 +34,12 @@ import {
 const H = 380
 const W = 260
 const SCREENS = 4
+
+// Step 3 shows the stitched result at this width, in preview pixels.
+const STRIP_W = 120
+const STRIP_H = (H * STRIP_W) / W
+const PREVIEW_S = STRIP_W / W
+const SAMPLE_HOST = "northfield-bikes.example"
 
 const SERVICES = [
   ["Tune-up", "$60"],
@@ -101,6 +118,106 @@ function SamplePage() {
   )
 }
 
+/**
+ * A DOM twin of the canvas composition the extension paints, at preview
+ * scale, driven by the same exported metrics and presets.
+ */
+function StyledResult({
+  style,
+  host,
+  children,
+}: {
+  style: TShotStyle
+  host: string
+  children: ReactNode
+}) {
+  const m = shotMarginCss(style) * PREVIEW_S
+  const bar = style.frame === "browser" ? SHOT_CHROME.bar * PREVIEW_S : 0
+  const winH = STRIP_H * SCREENS + bar
+  const r =
+    style.frame === "none"
+      ? 0
+      : Math.min(SHOT_CHROME.radius * PREVIEW_S, winH / 2)
+  return (
+    <div
+      className="w-fit"
+      style={{
+        background: backdropCss(style.backdrop),
+        padding: m,
+        ...(style.backdrop === "transparent"
+          ? {
+              backgroundImage:
+                "repeating-conic-gradient(#e4e4e7 0% 25%, #fafafa 0% 50%)",
+              backgroundSize: "10px 10px",
+            }
+          : {}),
+      }}
+    >
+      <div
+        style={{
+          width: STRIP_W,
+          borderRadius: r,
+          overflow: "hidden",
+          boxShadow:
+            style.frame === "none"
+              ? undefined
+              : "0 8px 24px rgba(15,23,42,0.30)",
+        }}
+      >
+        {bar > 0 && (
+          <div
+            className="relative"
+            style={{
+              height: bar,
+              background: "#f2f2f4",
+              borderBottom: "1px solid rgba(0,0,0,0.08)",
+            }}
+          >
+            <span
+              className="absolute flex -translate-y-1/2 items-center"
+              style={{
+                left: (SHOT_CHROME.dotX0 - SHOT_CHROME.dotR) * PREVIEW_S,
+                top: bar / 2,
+                gap: (SHOT_CHROME.dotStep - 2 * SHOT_CHROME.dotR) * PREVIEW_S,
+              }}
+            >
+              {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+                <span
+                  key={c}
+                  className="rounded-full"
+                  style={{
+                    width: 2 * SHOT_CHROME.dotR * PREVIEW_S,
+                    height: 2 * SHOT_CHROME.dotR * PREVIEW_S,
+                    background: c,
+                  }}
+                />
+              ))}
+            </span>
+            <span
+              className="absolute left-1/2 max-w-full -translate-x-1/2 -translate-y-1/2 truncate rounded-full text-center font-medium"
+              style={{
+                top: bar / 2,
+                height: SHOT_CHROME.pillH * PREVIEW_S,
+                lineHeight: `${SHOT_CHROME.pillH * PREVIEW_S}px`,
+                fontSize: Math.max(4, SHOT_CHROME.pillFont * PREVIEW_S),
+                padding: `0 ${12 * PREVIEW_S}px`,
+                background: "#e2e2e7",
+                color: "#6f6f78",
+                maxWidth:
+                  STRIP_W -
+                  (SHOT_CHROME.dotX0 + 3 * SHOT_CHROME.dotStep) * PREVIEW_S,
+              }}
+            >
+              {host}
+            </span>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export function PageScreenshotLanding() {
   useKeepWindowOpen()
   const scroller = useRef<HTMLDivElement>(null)
@@ -110,6 +227,7 @@ export function PageScreenshotLanding() {
   const [done, setDone] = useState<{
     result: TCaptureResult
     screens: number
+    style: TShotStyle | null
   } | null>(null)
 
   useEffect(() => {
@@ -136,18 +254,27 @@ export function PageScreenshotLanding() {
               await wait(900)
               onProgress?.(i, total)
             }
+            // The same size math the extension uses (device pixels at 2x), so
+            // the numbers shown match the look picked in the popup above.
+            const style = resolveShotStyle(
+              opts.style,
+              opts.format === "png" ? "png" : "jpeg"
+            )
+            const size = style
+              ? composedSize(W * 2, total * H * 2, style, 2)
+              : { width: W * 2, height: total * H * 2 }
             const result: TCaptureResult = {
               filename: screenshotFileName(
                 "Northfield Bikes",
                 opts.format === "png" ? "png" : "jpg"
               ),
-              width: W * 2,
-              height: total * H * 2,
+              width: size.width,
+              height: size.height,
               truncated: false,
               screens: total,
             }
             setGrabbing(false)
-            setDone({ result, screens: total })
+            setDone({ result, screens: total, style })
             setStep(0)
             return result
           },
@@ -156,10 +283,11 @@ export function PageScreenshotLanding() {
     []
   )
 
+  // The look shown in step 3: whatever was picked last, else the first paint.
+  const shownStyle = done?.style ?? DEFAULT_STYLE
+
   const taken = (i: number) =>
     done ? i < done.screens : grabbing ? i <= step : true
-  const stripW = 120
-  const stripH = (H * stripW) / W
 
   return (
     <div className="scroll-thin h-full overflow-y-auto">
@@ -167,7 +295,7 @@ export function PageScreenshotLanding() {
         <header>
           <Headline
             title="Capture the whole page, not just the screen."
-            lead="It scrolls the page, grabs each screen and stitches them into one PNG or JPEG. Alt+Shift+S captures the full page as PNG without opening anything."
+            lead="It scrolls the page, grabs each screen and stitches them into one PNG or JPEG, then frames it on a backdrop of your choice. Alt+Shift+S captures the full page as PNG without opening anything."
           />
           <InstallActions toolKey="page-screenshot" className="mt-6" />
         </header>
@@ -208,28 +336,28 @@ export function PageScreenshotLanding() {
             </PopupFrame>
           </li>
           <li className="min-w-0">
-            <h3 className="text-sm font-medium">3. One image</h3>
+            <h3 className="text-sm font-medium">3. One styled image</h3>
             <p className="mt-1 mb-4 text-sm text-muted-foreground">
-              Every screen, stitched in order.
+              Stitched in order, then framed on the look you picked.
             </p>
-            <div className="flex items-start gap-4 lg:block">
+            <StyledResult style={shownStyle} host={SAMPLE_HOST}>
               <div
                 aria-hidden
-                className="flex flex-col overflow-hidden rounded-md border"
-                style={{ width: stripW }}
+                className="flex flex-col"
+                style={{ width: STRIP_W }}
               >
                 {Array.from({ length: SCREENS }, (_, i) => (
                   <div
                     key={i}
                     className="relative overflow-hidden border-b border-dashed border-primary last:border-b-0"
-                    style={{ height: stripH }}
+                    style={{ height: STRIP_H }}
                   >
                     <div
                       inert
                       className="absolute top-0 left-0 origin-top-left"
                       style={{
                         width: W,
-                        transform: `translateY(${-i * H * (stripW / W)}px) scale(${stripW / W})`,
+                        transform: `translateY(${-i * H * PREVIEW_S}px) scale(${PREVIEW_S})`,
                       }}
                     >
                       <SamplePage />
@@ -240,22 +368,30 @@ export function PageScreenshotLanding() {
                   </div>
                 ))}
               </div>
-              <dl className="space-y-3 text-sm lg:mt-4">
-                <div>
-                  <dt className="text-muted-foreground">Size</dt>
-                  <dd className="font-mono text-xs tabular-nums">
-                    {done ? done.result.width : W * 2} &times;{" "}
-                    {done ? done.result.height : SCREENS * H * 2}px
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">File</dt>
-                  <dd className="font-mono text-xs break-all">
-                    {done ? done.result.filename : "Named after the page"}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+            </StyledResult>
+            <dl className="space-y-3 text-sm lg:mt-4">
+              <div>
+                <dt className="text-muted-foreground">Size</dt>
+                <dd className="font-mono text-xs tabular-nums">
+                  {done
+                    ? done.result.width
+                    : composedSize(W * 2, SCREENS * H * 2, shownStyle, 2)
+                        .width}{" "}
+                  &times;{" "}
+                  {done
+                    ? done.result.height
+                    : composedSize(W * 2, SCREENS * H * 2, shownStyle, 2)
+                        .height}
+                  px
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">File</dt>
+                <dd className="font-mono text-xs break-all">
+                  {done ? done.result.filename : "Named after the page"}
+                </dd>
+              </div>
+            </dl>
           </li>
         </ol>
         <p className="mt-6 text-sm text-muted-foreground">{SAMPLE_NOTE}</p>
@@ -282,7 +418,8 @@ export function PageScreenshotLanding() {
               <strong className="font-medium text-foreground">
                 Visible area
               </strong>{" "}
-              captures just what is on screen. Choose PNG or JPEG.
+              captures just what is on screen. Choose PNG or JPEG; a transparent
+              backdrop needs PNG.
             </li>
           </ul>
         </section>
