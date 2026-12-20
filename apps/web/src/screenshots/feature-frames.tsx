@@ -153,12 +153,11 @@ export const PopupFrame = () => (
   <FeatureLayout
     kicker="The extension"
     headline="The whole toolbox, one click away."
-    lede="Click the Latebro icon and the tools that read the page sit at the top: Color Picker, Font Finder, Page Screenshot and Open Graph Preview. Everything else opens full-size on the website."
     bullets={[
-      "Page tools first — they are why the extension exists",
-      "Hands input over to the full-size website tool",
-      "Light and dark, remembered on your device",
-      "Everything stays on your computer",
+      "Color Picker, Font Finder",
+      "Page Screenshot, OG Preview",
+      "Hands off to the website",
+      "Everything stays local",
     ]}
   >
     <PopupMock />
@@ -318,13 +317,11 @@ const ColorPickerMock = () => (
 export const ColorPickerFrame = () => (
   <FeatureLayout
     kicker="Color Picker · reads the page"
-    headline="Pick any color on any page."
-    lede="Click a pixel and the color is yours: the exact value, the palette it came from and the contrast it passes — without leaving the page."
+    headline="Pick any color."
     bullets={[
       "One click copies the hex",
-      "See every color the page uses",
-      "Contrast against white and black, checked for you",
-      "Runs while you browse; nothing is uploaded",
+      "Every color on the page",
+      "Contrast checked for you",
     ]}
   >
     <ColorPickerMock />
@@ -452,13 +449,11 @@ const FontFinderMock = () => (
 export const FontFinderFrame = () => (
   <FeatureLayout
     kicker="Font Finder · reads the page"
-    headline="Know which fonts a page really uses."
-    lede="Point at any text and Font Finder names the family that actually rendered, the stack behind it, and the exact size, weight and line height."
+    headline="Which font is that?"
     bullets={[
       "The resolved font, not a guess",
-      "The full fallback stack, step by step",
-      "Size, weight and line height at a glance",
-      "Computed locally, instantly",
+      "The stack behind it",
+      "Size, weight, line height",
     ]}
   >
     <FontFinderMock />
@@ -576,13 +571,11 @@ const PageScreenshotMock = () => (
 export const PageScreenshotFrame = () => (
   <FeatureLayout
     kicker="Page Screenshot · reads the page"
-    headline="Capture the whole page, not just the screen."
-    lede="One capture takes the full scroll — header, footer and everything between — and saves it as a single PNG in your downloads."
+    headline="Capture the whole page."
     bullets={[
-      "Full-page capture, top to bottom",
-      "Saved as one PNG, no stitching by hand",
+      "Full scroll, one PNG",
+      "No stitching by hand",
       "No watermark, no upload",
-      "Built for long, scroll-heavy pages",
     ]}
   >
     <PageScreenshotMock />
@@ -742,13 +735,11 @@ const OgPreviewMock = () => (
 export const OgPreviewFrame = () => (
   <FeatureLayout
     kicker="Open Graph Preview · in the popup"
-    headline="See a link the way feeds will show it."
-    lede="Open the popup on any page and check its share card: the image, the title and the description, with lengths flagged before you post the link anywhere."
+    headline="See the share card."
     bullets={[
-      "The card social apps will draw, in one glance",
-      "Title and description lengths checked",
-      "Missing tags are called out, not guessed",
-      "Runs in the popup; nothing is sent anywhere",
+      "Image, title, description",
+      "Lengths checked",
+      "Missing tags flagged",
     ]}
   >
     <OgPreviewMock />
@@ -920,12 +911,10 @@ export const FormattersFrame = () => (
   <FeatureLayout
     kicker="Formatters · website"
     headline="Paste it, fix it, copy it."
-    lede="JSON, YAML and cURL open in a real code editor: formatted, validated and converted without a single upload."
     bullets={[
-      "Full code editor with keyboard shortcuts",
-      "Errors pointed at the exact line",
-      "Convert JSON ↔ YAML, cURL → fetch or axios",
-      "Sample data one click away",
+      "A real code editor",
+      "Errors at the exact line",
+      "JSON ↔ YAML, cURL → fetch",
     ]}
   >
     <EditorMock />
@@ -1050,13 +1039,11 @@ const JwtMock = () => (
 export const JwtFrame = () => (
   <FeatureLayout
     kicker="Tokens · website"
-    headline="See what's inside a token."
-    lede="Paste a JSON Web Token and read its header, payload and expiry in a plain table — decoded right in your tab."
+    headline="What's inside a token."
     bullets={[
-      "Header, payload and claims in one table",
-      "Expiry translated into human time",
-      "Signature checked locally",
-      "Nothing is sent anywhere to decode",
+      "Header, payload, claims",
+      "Expiry in plain words",
+      "Decoded in your tab",
     ]}
   >
     <JwtMock />
@@ -1210,14 +1197,8 @@ const SheetMock = () => (
 export const SpreadsheetsFrame = () => (
   <FeatureLayout
     kicker="Spreadsheets · website"
-    headline="Open spreadsheets without uploading them."
-    lede="CSV and Excel files open as a full-page table you can sort, search and read — the file never leaves your tab."
-    bullets={[
-      "CSV and .xlsx, both open in the browser",
-      "Sort, search and scan big files fast",
-      "Numbers and dates read like a spreadsheet should",
-      "No account, no upload step",
-    ]}
+    headline="Spreadsheets, no upload."
+    bullets={["CSV and .xlsx", "Sort, search, scan", "The file never leaves"]}
   >
     <SheetMock />
   </FeatureLayout>

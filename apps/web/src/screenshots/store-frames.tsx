@@ -1,5 +1,5 @@
 import { BrandMark, BrandLockup } from "./logo"
-import { Bullets, Chip, Frame, Glow, Headline, Lede } from "./kit"
+import { Bullets, Chip, Frame, Glow, Headline } from "./kit"
 import { fontMono, fontSans, palette } from "./palette"
 import { PopupMock } from "./popup-mock"
 
@@ -28,26 +28,20 @@ export const HeroFrame = () => (
         <Headline size={58} style={{ marginTop: 32 }}>
           Free tools that run in your browser.
         </Headline>
-        <Lede size={20} style={{ marginTop: 18, maxWidth: 450 }}>
-          21 small tools for formatting, decoding, converting and drafting — in
-          a popup and on a full website. Nothing you paste or open ever leaves
-          your device.
-        </Lede>
-        <div style={{ marginTop: 30 }}>
+        <div style={{ marginTop: 34 }}>
           <Bullets
-            size={19}
-            gap={14}
+            size={20}
+            gap={17}
             items={[
-              "Formatters, decoders and generators",
-              "CSV and Excel open as real tables",
-              "Color Picker, Font Finder, Page Screenshot",
-              "No account, no ads, open source",
+              "21 small tools",
+              "Nothing is uploaded",
+              "No account, no ads",
             ]}
           />
         </div>
         <div
           style={{
-            marginTop: 34,
+            marginTop: 44,
             display: "flex",
             alignItems: "center",
             gap: 12,
@@ -71,7 +65,7 @@ export const HeroFrame = () => (
           >
             100% local
           </span>
-          Chrome · Firefox · Nothing is uploaded
+          Chrome · Firefox
         </div>
       </div>
 
@@ -176,17 +170,9 @@ export const MarqueeTileFrame = () => (
         >
           The whole toolbox, one click away.
         </Headline>
-        <Lede
-          size={21}
-          color={palette.mutedOnDark}
-          style={{ marginTop: 20, maxWidth: 560 }}
-        >
-          21 free tools for JSON, CSV, tokens, invoices and more — in a popup
-          and on the web. Nothing you paste or open is ever uploaded.
-        </Lede>
         <div
           style={{
-            marginTop: 36,
+            marginTop: 40,
             display: "flex",
             flexWrap: "wrap",
             gap: 12,
@@ -250,13 +236,9 @@ export const OgFrame = () => (
         <Headline size={54} style={{ marginTop: 28 }}>
           Free tools that run in your browser.
         </Headline>
-        <Lede size={19} style={{ marginTop: 16, maxWidth: 520 }}>
-          Formatters, decoders, viewers and generators — running entirely in
-          your browser. Nothing is uploaded.
-        </Lede>
         <div
           style={{
-            marginTop: 26,
+            marginTop: 30,
             display: "flex",
             flexWrap: "wrap",
             gap: 10,

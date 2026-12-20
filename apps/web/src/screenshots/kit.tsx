@@ -243,7 +243,7 @@ export const FeatureLayout = ({
 }: {
   kicker: string
   headline: ReactNode
-  lede: string
+  lede?: string
   bullets: string[]
   children: ReactNode
 }) => (
@@ -264,11 +264,13 @@ export const FeatureLayout = ({
         <Headline size={54} style={{ marginTop: 28 }}>
           {headline}
         </Headline>
-        <Lede size={20} style={{ marginTop: 20, maxWidth: 440 }}>
-          {lede}
-        </Lede>
-        <div style={{ marginTop: 36 }}>
-          <Bullets items={bullets} size={19} gap={15} />
+        {lede ? (
+          <Lede size={20} style={{ marginTop: 20, maxWidth: 420 }}>
+            {lede}
+          </Lede>
+        ) : null}
+        <div style={{ marginTop: lede ? 32 : 36 }}>
+          <Bullets items={bullets} size={20} gap={17} />
         </div>
       </div>
       <div
