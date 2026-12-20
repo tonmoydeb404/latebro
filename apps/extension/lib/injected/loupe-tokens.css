@@ -1,0 +1,9 @@
+/*
+ * Theme tokens for the eyedropper loupe (entrypoints/color-picker.ts). The
+ * tailwindcss theme import makes Tailwind compile this file, so `@theme`
+ * turns into real custom properties instead of reaching the minifier raw,
+ * and @workspace/ui/theme.css contributes the exact tokens the popup and
+ * the tool windows use. Theme only — no preflight, no utilities.
+ */
+@import "tailwindcss/theme.css";
+@import "@workspace/ui/theme.css";
