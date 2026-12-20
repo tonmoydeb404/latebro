@@ -1,0 +1,10 @@
+/*
+ * Stylesheet for the in-page tool windows. It is the SAME theme the popup and
+ * the website use, built once here and inlined into each window's shadow root,
+ * so an injected window is pixel-identical to the popup.
+ *
+ * Light tokens are declared on `:host` (theme.css), so they reach the shadow
+ * tree; dark mode is the regular `.dark` class on the window's inner root.
+ */
+@import "@workspace/ui/globals.css";
+@import "@workspace/ui/theme.css";

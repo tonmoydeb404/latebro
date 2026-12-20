@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T00:00:00Z",
+  "title": "Design System: Latebro Popup",
+  "seededFrom": "seed:e62c880cacc03f16",
+  "extensions": {
+    "colorMeta": {
+      "card-stock": { "role": "neutral", "displayName": "Card Stock", "canonical": "oklch(1 0 0)", "tonalRamp": ["oklch(0.2 0 0)", "oklch(0.3 0 0)", "oklch(0.45 0 0)", "oklch(0.6 0 0)", "oklch(0.75 0 0)", "oklch(0.85 0 0)", "oklch(0.93 0 0)", "oklch(0.97 0 0)"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "oklch(0.21 0.02 255)", "tonalRamp": ["oklch(0.15 0.02 255)", "oklch(0.21 0.02 255)", "oklch(0.32 0.02 255)", "oklch(0.45 0.015 255)", "oklch(0.6 0.012 255)", "oklch(0.75 0.01 255)", "oklch(0.88 0.006 255)", "oklch(0.95 0.004 255)"] },
+      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "oklch(0.5 0.015 255)", "tonalRamp": ["oklch(0.2 0.012 255)", "oklch(0.3 0.014 255)", "oklch(0.4 0.015 255)", "oklch(0.5 0.015 255)", "oklch(0.62 0.012 255)", "oklch(0.74 0.01 255)", "oklch(0.86 0.006 255)", "oklch(0.95 0.004 255)"] },
+      "field-gray": { "role": "neutral", "displayName": "Field Gray", "canonical": "oklch(0.93 0.006 250)", "tonalRamp": ["oklch(0.2 0.01 250)", "oklch(0.3 0.012 250)", "oklch(0.45 0.012 250)", "oklch(0.6 0.01 250)", "oklch(0.75 0.008 250)", "oklch(0.86 0.007 250)", "oklch(0.93 0.006 250)", "oklch(0.97 0.004 250)"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "oklch(0.9 0.006 250)", "tonalRamp": ["oklch(0.2 0.01 250)", "oklch(0.3 0.012 250)", "oklch(0.45 0.012 250)", "oklch(0.6 0.01 250)", "oklch(0.75 0.008 250)", "oklch(0.85 0.007 250)", "oklch(0.9 0.006 250)", "oklch(0.96 0.004 250)"] },
+      "latebro-orange": { "role": "primary", "displayName": "Latebro Orange", "canonical": "oklch(0.54 0.19 38)", "tonalRamp": ["oklch(0.25 0.08 38)", "oklch(0.35 0.12 38)", "oklch(0.45 0.16 38)", "oklch(0.54 0.19 38)", "oklch(0.65 0.17 40)", "oklch(0.77 0.12 42)", "oklch(0.88 0.06 45)", "oklch(0.95 0.025 45)"] },
+      "latebro-orange-fg": { "role": "on-primary", "displayName": "Orange Foreground", "canonical": "oklch(0.99 0.005 60)", "tonalRamp": ["oklch(0.2 0.01 60)", "oklch(0.35 0.01 60)", "oklch(0.5 0.01 60)", "oklch(0.65 0.008 60)", "oklch(0.8 0.006 60)", "oklch(0.9 0.005 60)", "oklch(0.96 0.005 60)", "oklch(0.99 0.005 60)"] },
+      "destructive": { "role": "feedback", "displayName": "Destructive Red", "canonical": "oklch(0.55 0.21 27)", "tonalRamp": ["oklch(0.25 0.09 27)", "oklch(0.35 0.13 27)", "oklch(0.45 0.18 27)", "oklch(0.55 0.21 27)", "oklch(0.65 0.18 27)", "oklch(0.77 0.12 27)", "oklch(0.88 0.06 27)", "oklch(0.95 0.025 27)"] },
+      "night-stock": { "role": "neutral-dark", "displayName": "Night Stock", "canonical": "oklch(0.17 0.012 255)", "tonalRamp": ["oklch(0.15 0.01 255)", "oklch(0.17 0.012 255)", "oklch(0.22 0.014 255)", "oklch(0.27 0.014 255)", "oklch(0.4 0.012 255)", "oklch(0.6 0.01 255)", "oklch(0.8 0.008 255)", "oklch(0.95 0.005 250)"] },
+      "night-card": { "role": "neutral-dark", "displayName": "Night Card", "canonical": "oklch(0.22 0.014 255)", "tonalRamp": ["oklch(0.15 0.01 255)", "oklch(0.18 0.012 255)", "oklch(0.22 0.014 255)", "oklch(0.29 0.014 255)", "oklch(0.42 0.012 255)", "oklch(0.6 0.01 255)", "oklch(0.8 0.008 255)", "oklch(0.95 0.005 250)"] },
+      "night-ink": { "role": "neutral-dark", "displayName": "Night Ink", "canonical": "oklch(0.95 0.005 250)", "tonalRamp": ["oklch(0.2 0.01 250)", "oklch(0.35 0.01 250)", "oklch(0.5 0.01 250)", "oklch(0.65 0.008 250)", "oklch(0.78 0.007 250)", "oklch(0.88 0.006 250)", "oklch(0.93 0.005 250)", "oklch(0.95 0.005 250)"] },
+      "night-ink-soft": { "role": "neutral-dark", "displayName": "Night Soft Ink", "canonical": "oklch(0.7 0.012 255)", "tonalRamp": ["oklch(0.2 0.01 255)", "oklch(0.35 0.01 255)", "oklch(0.5 0.011 255)", "oklch(0.6 0.012 255)", "oklch(0.7 0.012 255)", "oklch(0.8 0.01 255)", "oklch(0.9 0.006 255)", "oklch(0.95 0.004 255)"] },
+      "night-field": { "role": "neutral-dark", "displayName": "Night Field", "canonical": "oklch(0.27 0.014 255)", "tonalRamp": ["oklch(0.15 0.01 255)", "oklch(0.2 0.012 255)", "oklch(0.27 0.014 255)", "oklch(0.35 0.013 255)", "oklch(0.5 0.012 255)", "oklch(0.65 0.01 255)", "oklch(0.82 0.007 255)", "oklch(0.95 0.004 255)"] },
+      "night-orange": { "role": "primary-dark", "displayName": "Night Orange", "canonical": "oklch(0.72 0.17 45)", "tonalRamp": ["oklch(0.25 0.06 45)", "oklch(0.35 0.1 45)", "oklch(0.45 0.13 45)", "oklch(0.58 0.16 45)", "oklch(0.72 0.17 45)", "oklch(0.8 0.12 45)", "oklch(0.89 0.06 45)", "oklch(0.95 0.025 45)"] },
+      "night-orange-fg": { "role": "on-primary-dark", "displayName": "Night Orange Foreground", "canonical": "oklch(0.18 0.02 45)", "tonalRamp": ["oklch(0.15 0.015 45)", "oklch(0.18 0.02 45)", "oklch(0.3 0.02 45)", "oklch(0.45 0.015 45)", "oklch(0.6 0.012 45)", "oklch(0.75 0.01 45)", "oklch(0.88 0.006 45)", "oklch(0.95 0.004 45)"] }
+    },
+    "typographyMeta": {
+      "app-title": { "displayName": "App title", "purpose": "Latebro name in the home header." },
+      "view-title": { "displayName": "View title", "purpose": "Open tool's name, centered in the header." },
+      "chip-name": { "displayName": "Chip name", "purpose": "Tool name under the bands, one line, truncated." },
+      "chip-help": { "displayName": "Chip help", "purpose": "One short line of help, two-line fixed height." },
+      "body": { "displayName": "Body", "purpose": "Search field, website rows, empty state." },
+      "label": { "displayName": "Label", "purpose": "Section headings and footer, sentence case." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "chip-flood", "value": "background-color 160ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Light bands flood with the deep color on hover or focus-visible; none under prefers-reduced-motion." }
+    ],
+    "breakpoints": [],
+    "chipBands": {
+      "light": { "lightness": 0.9, "chroma": 0.06, "dark": "oklch(0.34 0.06 h)" },
+      "mid": { "lightness": 0.77, "chroma": 0.12, "dark": "oklch(0.47 0.11 h)" },
+      "deep": { "lightness": 0.56, "chroma": 0.16, "dark": "oklch(0.57 0.15 h)", "glyph": "white" },
+      "websiteChromaMultiplier": 0
+    }
+  },
+  "components": [
+    {
+      "name": "Tool Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A tool as a paint chip: three bands of one hue, glyph on the deep band, name and help beneath.",
+      "html": "<button class=\"ds-chip\" style=\"--h:250\"><span class=\"ds-b1\"></span><span class=\"ds-b2\"></span><span class=\"ds-b3\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg></span><span class=\"ds-cap\"><span class=\"ds-name\">Tool name</span><span class=\"ds-help\">One line of help</span></span></button>",
+      "css": ".ds-chip{display:flex;flex-direction:column;width:140px;padding:0;overflow:hidden;border:1px solid oklch(0.9 0.006 250);border-radius:8px;background:oklch(1 0 0);color:oklch(0.21 0.02 255);text-align:left;font:inherit;cursor:pointer}.ds-b1,.ds-b2{display:block;height:22px;transition:background-color 160ms cubic-bezier(0.22,1,0.36,1)}.ds-b1{background:oklch(0.9 0.06 var(--h))}.ds-b2{background:oklch(0.77 0.12 var(--h))}.ds-b3{display:flex;height:48px;align-items:center;justify-content:center;background:oklch(0.56 0.16 var(--h));color:#fff}.ds-cap{display:block;padding:8px 10px 10px}.ds-name{display:block;font-size:13px;line-height:16px;font-weight:600}.ds-help{display:block;margin-top:4px;min-height:32px;font-size:11px;line-height:16px;color:oklch(0.5 0.015 255)}.ds-chip:hover .ds-b1,.ds-chip:hover .ds-b2,.ds-chip:focus-visible .ds-b1,.ds-chip:focus-visible .ds-b2{background:oklch(0.56 0.16 var(--h))}.ds-chip:focus-visible{outline:2px solid oklch(0.54 0.19 38);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-b1,.ds-b2{transition:none}}"
+    },
+    {
+      "name": "Website Row",
+      "kind": "custom",
+      "refersTo": "site-row",
+      "description": "Quiet ghost row for tools that open in a new tab, with an arrow cue.",
+      "html": "<button class=\"ds-row\"><span class=\"ds-rname\">Tool name</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></button>",
+      "css": ".ds-row{display:flex;align-items:center;gap:10px;width:220px;height:36px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:oklch(0.5 0.015 255);font:inherit;font-size:14px;cursor:pointer}.ds-rname{flex:1;text-align:left;color:oklch(0.21 0.02 255)}.ds-row:hover{background:oklch(0.95 0.006 250)}.ds-row:focus-visible{outline:2px solid oklch(0.54 0.19 38);outline-offset:2px}.ds-row:active{background:oklch(0.93 0.006 250)}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Filled gray search at the top of the list.",
+      "html": "<div class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input placeholder=\"Search tools\" aria-label=\"Search tools\"></div>",
+      "css": ".ds-search{position:relative;width:300px;color:oklch(0.5 0.015 255)}.ds-search svg{position:absolute;left:12px;top:12px}.ds-search input{box-sizing:border-box;width:100%;height:40px;padding:0 12px 0 36px;border:1px solid transparent;border-radius:10px;background:oklch(0.93 0.006 250);color:oklch(0.21 0.02 255);font:inherit;font-size:14px}.ds-search input:focus-visible{outline:2px solid oklch(0.54 0.19 38);outline-offset:1px}"
+    },
+    {
+      "name": "Section Label",
+      "kind": "custom",
+      "refersTo": "typography.label",
+      "description": "Sentence-case group heading above a rack.",
+      "html": "<h2 class=\"ds-label\">For the page you are on</h2>",
+      "css": ".ds-label{margin:0 0 8px;font:500 12px/1.33 system-ui,sans-serif;color:oklch(0.5 0.015 255)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Paint-Chip Rack",
+    "overview": "The popup is a hardware-store paint-chip rack on white card stock. Every tool is one chip: a tall strip of its own hue in three graded bands (light, mid, deep), with a white glyph on the deep band and its plain-words name and one line of help underneath. People recognise a tool by color and name, then tap. It replaces the earlier beige and green card grid and refuses a settings-style list of identical icon rows.\n\nColor belongs to the tools, not to the chrome. Ground, text, and controls stay white and ink-dark with hairline edges; Latebro orange appears only for focus, selection, and primary actions. Website tools carry no hue (neutral gray bands, or plain rows), so the colored rack reads as the popup's own tools. Light is the default; dark is an explicit choice and never follows the system.",
+    "keyCharacteristics": [
+      "Fixed 500 x 600 popup, light by default, dark by toggle.",
+      "Three-column chip rack, one hue per tool, hue drawn from the tool itself.",
+      "Flat: hairline edges and color fields, no shadows.",
+      "Signature move: the light bands flood with the deep color on hover or focus.",
+      "Website tools are a quiet list of rows with an arrow cue, never full chips in the main rack."
+    ],
+    "rules": [
+      { "name": "The Color Is The Tool Rule", "body": "Hue identifies a tool and nothing else. Chrome, buttons, and labels never borrow a chip hue.", "section": "colors" },
+      { "name": "The Orange Is For Doing Rule", "body": "Latebro orange marks focus, selection, and primary actions only.", "section": "colors" }
+    ],
+    "dos": [
+      "Do give each tool one hue and render it as the three bands (light 0.9, mid 0.77, deep 0.56 lightness) with a white glyph on the deep band.",
+      "Do keep website tools neutral (chroma multiplier 0) and mark new-tab behavior with an arrow cue plus a screen-reader note.",
+      "Do keep the popup 500 x 600 with a single scrolling region and the bottom fade.",
+      "Do use theme tokens and shadcn components for every control.",
+      "Do honor reduced motion by removing the band transition."
+    ],
+    "donts": [
+      "Don't reuse a chip hue for chrome, buttons, or text.",
+      "Don't add shadows, badges, or borders around chips; the color field is the door.",
+      "Don't repeat a recently used tool in the groups below it.",
+      "Don't follow the system color scheme; light is default and dark is chosen."
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+node_modules
+.output
+.wxt
+web-ext.config.ts
+stats.html
+stats-*.json
+.env.local

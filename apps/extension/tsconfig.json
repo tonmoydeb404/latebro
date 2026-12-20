@@ -1,0 +1,11 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    // @workspace/tools is checked as part of this app. It was written without
+    // these two WXT defaults, so relax them rather than rewrite 100 files.
+    "verbatimModuleSyntax": false,
+    "noUncheckedIndexedAccess": false
+  }
+}

@@ -1,0 +1,21 @@
+@import "@workspace/ui/globals.css";
+@import "@workspace/ui/theme.css";
+
+/* Colors, radius, type and selection come from the shared theme, exactly as on the website. */
+
+html,
+body {
+  width: 360px;
+  height: 600px;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  height: 100%;
+}

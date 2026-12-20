@@ -1,0 +1,64 @@
+import tailwindcss from "@tailwindcss/vite"
+import { defineConfig } from "wxt"
+import { brand } from "./lib/brand"
+
+export default defineConfig({
+  modules: ["@wxt-dev/module-react", "@wxt-dev/auto-icons"],
+  // MV3 everywhere (Firefox defaults to MV2 in WXT).
+  manifestVersion: 3,
+  dev: { server: { port: 3001 } },
+  vite: () => ({ plugins: [tailwindcss()] }),
+  // Artifact names come from brand.json: <slug>-<version>-<browser>.zip
+  zip: {
+    artifactTemplate: `${brand.slug}-{{version}}-{{browser}}.zip`,
+    sourcesTemplate: `${brand.slug}-{{version}}-sources.zip`,
+  },
+  manifest: {
+    name: brand.appName,
+    description: brand.extension.description,
+    // activeTab + scripting: inspect the current tab on click only, no
+    // broad host permissions (no "read all sites" warning). browsingData:
+    // the DNS Flush tool clears the HTTP cache (no hosts involved).
+    permissions: [
+      "storage",
+      "activeTab",
+      "scripting",
+      "downloads",
+      "browsingData",
+    ],
+    // Lets the extension talk to the companion web app (see .env.example).
+    commands: {
+      "capture-page": {
+        suggested_key: { default: "Alt+Shift+S" },
+        description: "Capture the full page as an image",
+      },
+      "pick-color": {
+        suggested_key: { default: "Alt+Shift+C" },
+        description: "Pick a color from the page",
+      },
+    },
+    host_permissions: [
+      import.meta.env.VITE_WEB_URL
+        ? `${import.meta.env.VITE_WEB_URL}/*`
+        : "http://localhost:3000/*",
+    ],
+  },
+  autoIcons: {
+    enabled: true,
+    baseIconPath: "./assets/icon.svg",
+  },
+  hooks: {
+    // Firefox needs a stable add-on id (and, for new AMO submissions, the
+    // declared data-collection key). The id comes from brand.json.
+    "build:manifestGenerated"(wxt, manifest) {
+      if (wxt.config.browser !== "firefox") return
+      ;(manifest as Record<string, unknown>).browser_specific_settings = {
+        gecko: {
+          id: brand.extension.geckoId,
+          strict_min_version: "140.0",
+          data_collection_permissions: { required: ["none"] },
+        },
+      }
+    },
+  },
+})
