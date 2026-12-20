@@ -16,6 +16,7 @@ import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
 import { Route as HomeChangelogRouteImport } from './routes/_home/changelog'
 import { Route as HomePrivacyRouteImport } from './routes/_home/privacy'
+import { Route as HomeScreenshotsRouteImport } from './routes/_home/screenshots'
 import { Route as HomeTermsRouteImport } from './routes/_home/terms'
 import { Route as HomeUninstallRouteImport } from './routes/_home/uninstall'
 import { Route as HomeWelcomeRouteImport } from './routes/_home/welcome'
@@ -55,6 +56,11 @@ const HomePrivacyRoute = HomePrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => HomeRoute,
 } as any)
+const HomeScreenshotsRoute = HomeScreenshotsRouteImport.update({
+  id: '/screenshots',
+  path: '/screenshots',
+  getParentRoute: () => HomeRoute,
+} as any)
 const HomeTermsRoute = HomeTermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRouteWithChildren
   '/changelog': typeof HomeChangelogRoute
   '/privacy': typeof HomePrivacyRoute
+  '/screenshots': typeof HomeScreenshotsRoute
   '/terms': typeof HomeTermsRoute
   '/uninstall': typeof HomeUninstallRoute
   '/welcome': typeof HomeWelcomeRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRouteWithChildren
   '/changelog': typeof HomeChangelogRoute
   '/privacy': typeof HomePrivacyRoute
+  '/screenshots': typeof HomeScreenshotsRoute
   '/terms': typeof HomeTermsRoute
   '/uninstall': typeof HomeUninstallRoute
   '/welcome': typeof HomeWelcomeRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRouteWithChildren
   '/_home/changelog': typeof HomeChangelogRoute
   '/_home/privacy': typeof HomePrivacyRoute
+  '/_home/screenshots': typeof HomeScreenshotsRoute
   '/_home/terms': typeof HomeTermsRoute
   '/_home/uninstall': typeof HomeUninstallRoute
   '/_home/welcome': typeof HomeWelcomeRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/changelog'
     | '/privacy'
+    | '/screenshots'
     | '/terms'
     | '/uninstall'
     | '/welcome'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/changelog'
     | '/privacy'
+    | '/screenshots'
     | '/terms'
     | '/uninstall'
     | '/welcome'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/_home/changelog'
     | '/_home/privacy'
+    | '/_home/screenshots'
     | '/_home/terms'
     | '/_home/uninstall'
     | '/_home/welcome'
@@ -212,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomePrivacyRouteImport
       parentRoute: typeof HomeRoute
     }
+    '/_home/screenshots': {
+      id: '/_home/screenshots'
+      path: '/screenshots'
+      fullPath: '/screenshots'
+      preLoaderRoute: typeof HomeScreenshotsRouteImport
+      parentRoute: typeof HomeRoute
+    }
     '/_home/terms': {
       id: '/_home/terms'
       path: '/terms'
@@ -246,6 +265,7 @@ declare module '@tanstack/react-router' {
 interface HomeRouteChildren {
   HomeChangelogRoute: typeof HomeChangelogRoute
   HomePrivacyRoute: typeof HomePrivacyRoute
+  HomeScreenshotsRoute: typeof HomeScreenshotsRoute
   HomeTermsRoute: typeof HomeTermsRoute
   HomeUninstallRoute: typeof HomeUninstallRoute
   HomeWelcomeRoute: typeof HomeWelcomeRoute
@@ -255,6 +275,7 @@ interface HomeRouteChildren {
 const HomeRouteChildren: HomeRouteChildren = {
   HomeChangelogRoute: HomeChangelogRoute,
   HomePrivacyRoute: HomePrivacyRoute,
+  HomeScreenshotsRoute: HomeScreenshotsRoute,
   HomeTermsRoute: HomeTermsRoute,
   HomeUninstallRoute: HomeUninstallRoute,
   HomeWelcomeRoute: HomeWelcomeRoute,
