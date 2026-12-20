@@ -1,8 +1,9 @@
 import { colord, extend } from "colord";
 import a11y from "colord/plugins/a11y";
+import mixPlugin from "colord/plugins/mix";
 import namesPlugin from "colord/plugins/names";
 
-extend([a11y, namesPlugin]);
+extend([a11y, mixPlugin, namesPlugin]);
 
 export type ColorFormat = "hex" | "rgb" | "hsl";
 export const COLOR_FORMATS: ColorFormat[] = ["hex", "rgb", "hsl"];
@@ -27,6 +28,25 @@ export const contrastWith = (hex: string, against: string): Contrast => {
 
 /** Readable text color (black or white) for a swatch. */
 export const textOn = (hex: string) => (colord(hex).isDark() ? "#ffffff" : "#000000");
+
+/** Tint→shade steps around a hex, lightest first, the color itself in the middle. */
+export type RampStep = { hex: string; label: string };
+
+export const colorRamp = (hex: string): RampStep[] => {
+  const c = colord(hex);
+  // LAB-space mixes toward white and black: perceptually even steps that stay
+  // distinct for light and dark picks alike.
+  const tint = (pct: number) => ({
+    hex: c.mix("#fff", pct / 100).toHex(),
+    label: `Tint ${pct}%`,
+  });
+  const shade = (pct: number) => ({
+    hex: c.mix("#000", pct / 100).toHex(),
+    label: `Shade ${pct}%`,
+  });
+  const base = { hex: c.toHex(), label: "Base color" };
+  return [tint(75), tint(50), tint(25), base, shade(25), shade(50), shade(75)];
+};
 
 export type ColorUse = "text" | "background" | "border" | "svg";
 

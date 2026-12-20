@@ -2,6 +2,7 @@ import {
   COLOR_FORMATS,
   PageColor,
   colorName,
+  colorRamp,
   contrastWith,
   formatColor,
   mergePageColors,
@@ -109,6 +110,92 @@ const ContrastChip = ({
   )
 }
 
+/**
+ * The selected color on the card surface, with a clickable tint→shade ramp.
+ * The swatch keeps a token border so near-white picks stay visible, and the
+ * empty state mirrors the filled one so the card never resizes.
+ */
+const ColorPreview = ({
+  selected,
+  onSelect,
+}: {
+  selected: string | null
+  onSelect: (hex: string) => void
+}) => {
+  const ramp = selected ? colorRamp(selected) : null
+  return (
+    <div className="rounded-xl border bg-card p-3">
+      <div className="flex items-center gap-3">
+        {selected ? (
+          <>
+            <div
+              className="size-14 shrink-0 rounded-lg border"
+              style={{ background: selected }}
+              aria-hidden
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold tracking-tight">
+                {colorName(selected) ?? "Custom color"}
+              </p>
+              <p className="font-mono text-xs text-muted-foreground">
+                {selected.toUpperCase()}
+              </p>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="grid size-14 shrink-0 place-items-center rounded-lg border border-dashed bg-muted">
+              <Pipette className="size-5 text-muted-foreground" aria-hidden />
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Pick a color from the page, or choose one below.
+            </p>
+          </>
+        )}
+      </div>
+
+      <div
+        className="mt-3 grid grid-cols-7 gap-1"
+        role="group"
+        aria-label="Tints and shades"
+      >
+        {Array.from({ length: 7 }, (_, i) => ramp?.[i]).map((step, i) =>
+          step ? (
+            <Button
+              key={step.hex}
+              type="button"
+              variant="outline"
+              title={`${step.hex.toUpperCase()} · ${step.label}`}
+              aria-label={`${step.hex}, ${step.label}`}
+              aria-pressed={selected === step.hex}
+              onClick={() => onSelect(step.hex)}
+              className={cn(
+                "h-7 w-full rounded-md p-0",
+                selected === step.hex &&
+                  "ring-2 ring-ring ring-offset-2 ring-offset-card"
+              )}
+              style={{ background: step.hex }}
+            >
+              {selected === step.hex && (
+                <Check
+                  className="size-3.5"
+                  style={{ color: textOn(step.hex) }}
+                />
+              )}
+            </Button>
+          ) : (
+            <div
+              key={i}
+              className="h-7 rounded-md border bg-muted"
+              aria-hidden
+            />
+          )
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const ColorPicker = ({ mode = "popup" }: TToolProps) => {
   const bridge = usePageBridge()
   const { copied, copy } = useCopy()
@@ -135,7 +222,11 @@ export const ColorPicker = ({ mode = "popup" }: TToolProps) => {
         setPalette(mergePageColors(await bridge.getPageColors()).slice(0, 48))
       } catch (e) {
         setPalette([])
-        setError((prev) => prev ?? (e instanceof Error ? e.message : "Could not read the page."))
+        setError(
+          (prev) =>
+            prev ??
+            (e instanceof Error ? e.message : "Could not read the page.")
+        )
       }
     })()
     scanInFlight.current = run
@@ -182,8 +273,6 @@ export const ColorPicker = ({ mode = "popup" }: TToolProps) => {
     )
   }
 
-  const name = selected ? colorName(selected) : null
-
   // Colors picked in this session, so "Clear" only forgets the selection when
   // it was one of them.
   const pickedSet = new Set((history ?? []).map((h) => h.hex))
@@ -197,34 +286,9 @@ export const ColorPicker = ({ mode = "popup" }: TToolProps) => {
           </p>
         )}
 
-        {/* Hero: the selected color */}
+        {/* Hero: the selected color, with its tints and shades */}
         <section aria-label="Selected color" className="space-y-3">
-          <div
-            className={cn(
-              "flex h-24 flex-col justify-end rounded-xl border p-3",
-              !selected && "items-center justify-center border-dashed"
-            )}
-            style={
-              selected
-                ? { background: selected, color: textOn(selected) }
-                : undefined
-            }
-          >
-            {selected ? (
-              <>
-                <div className="text-xl font-semibold tracking-tight">
-                  {name ?? selected.toUpperCase()}
-                </div>
-                <div className="font-mono text-xs opacity-80">
-                  {name ? selected.toUpperCase() : "Custom color"}
-                </div>
-              </>
-            ) : (
-              <p className="max-w-64 text-center text-xs text-muted-foreground">
-                Pick a color from the page, or choose one from the lists below.
-              </p>
-            )}
-          </div>
+          <ColorPreview selected={selected} onSelect={setSelected} />
 
           <div className="space-y-1.5">
             {COLOR_FORMATS.map((f) => {
@@ -341,7 +405,7 @@ export const ColorPicker = ({ mode = "popup" }: TToolProps) => {
       </div>
 
       {/* Fixed footer: picking is always one click away. */}
-      <footer className="sticky bottom-0 -mx-4 -mb-4 mt-4 border-t bg-card px-4 py-3">
+      <footer className="sticky bottom-0 -mx-4 mt-4 -mb-4 border-t bg-card px-4 py-3">
         <Button size="lg" className="h-10 w-full" onClick={pick}>
           <Pipette className="size-4" />
           Pick from page
