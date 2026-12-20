@@ -13,6 +13,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           "/",
           "/privacy",
           "/terms",
+          "/changelog",
           ...tools.map((t) => `/tools/${t.key}`),
         ]
         const urls = paths

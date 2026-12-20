@@ -209,6 +209,13 @@ function Home() {
                 Terms
               </Link>{" "}
               ·{" "}
+              <Link
+                to="/changelog"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                Changelog
+              </Link>{" "}
+              ·{" "}
               <a
                 href={brand.social.github}
                 target="_blank"
