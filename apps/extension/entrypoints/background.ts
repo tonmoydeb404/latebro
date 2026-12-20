@@ -3,6 +3,7 @@ import { launchColorPicker } from "../lib/color-picker"
 import { stopActivePageTool } from "../lib/page-tools"
 import { captureTab } from "../lib/screenshot"
 import { queueScratchpadNote } from "@workspace/tools/lib/scratchpad-inbox"
+import { SITE_URL } from "@workspace/tools/lib/site"
 
 /** Bundled page-window scripts, injected on demand (one tool at a time). */
 const PANEL_FILES = {
@@ -37,6 +38,13 @@ const createMenus = () => {
 export default defineBackground(() => {
   createMenus()
 
+  // The uninstall goodbye lives on the website: when it opens, this
+  // extension is already gone, so it can't be an extension page. The URL
+  // only sticks for the session, so (re)set it on every worker start.
+  browser.runtime
+    .setUninstallURL(`${SITE_URL.replace(/\/$/, "")}/uninstall`)
+    .catch(() => {})
+
   // Right-click a selection to clip it into the popup's Notes tool. The
   // note appears next time Notes opens; the badge says the clip was kept.
   browser.contextMenus.onClicked.addListener((info) => {
@@ -50,7 +58,21 @@ export default defineBackground(() => {
   })
 
   browser.runtime.onInstalled.addListener((details) => {
-    console.log(`${brand.appName} installed`, details)
+    console.log(`${brand.appName} ${details.reason}`, details)
+    // A fresh install gets the welcome page; an update gets what's new.
+    // The browser only allows opening a tab from this event, so keep it
+    // to one page.
+    const page =
+      details.reason === "install"
+        ? "/welcome.html"
+        : details.reason === "update"
+          ? "/whats-new.html"
+          : undefined
+    if (page) {
+      browser.tabs
+        .create({ url: browser.runtime.getURL(page) })
+        .catch((e) => console.warn("open page:", e))
+    }
   })
 
   // Keyboard shortcuts (see manifest `commands`). A command grants `activeTab`.
