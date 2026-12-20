@@ -103,7 +103,10 @@ function Home() {
             />
           </div>
           {searching && (
-            <p aria-live="polite" className="mt-2 text-sm text-muted-foreground">
+            <p
+              aria-live="polite"
+              className="mt-2 text-sm text-muted-foreground"
+            >
               {resultCount} of {tools.length} tools{" "}
               {resultCount === 1 ? "matches" : "match"} &ldquo;
               {query.trim()}&rdquo;
@@ -192,6 +195,20 @@ function Home() {
 
             <p className="mt-14 text-sm text-muted-foreground">
               {brand.name} v{brand.version} ·{" "}
+              <Link
+                to="/privacy"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                Privacy
+              </Link>{" "}
+              ·{" "}
+              <Link
+                to="/terms"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                Terms
+              </Link>{" "}
+              ·{" "}
               <a
                 href={brand.social.github}
                 target="_blank"

@@ -9,7 +9,12 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: () => {
         const site = webUrl.replace(/\/$/, "")
-        const paths = ["/", ...tools.map((t) => `/tools/${t.key}`)]
+        const paths = [
+          "/",
+          "/privacy",
+          "/terms",
+          ...tools.map((t) => `/tools/${t.key}`),
+        ]
         const urls = paths
           .map((p) => `  <url><loc>${site}${p}</loc></url>`)
           .join("\n")
