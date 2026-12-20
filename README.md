@@ -38,6 +38,7 @@ A pnpm + [Turborepo](https://turborepo.dev) monorepo (see [AGENTS.md](./AGENTS.m
 | `packages/ui`                | `@workspace/ui`                | Tailwind v4 theme + shadcn/ui components                 |
 | `packages/eslint-config`, `packages/typescript-config` | `@workspace/*` | Shared configs                          |
 | `brand.json`                 | —                              | Single source of truth for name, copy and version        |
+| `CHANGELOG.md`               | —                              | What changed per version; rendered at `/changelog` and shown by the extension after updates |
 
 ## 🚀 Development
 

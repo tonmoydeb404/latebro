@@ -28,8 +28,8 @@ Latebro = a focused set of browser-only utility tools, shipped as a WXT extensio
 
 | Path | Package | Role |
 | --- | --- | --- |
-| `apps/extension` | `@workspace/extension` | WXT MV3 extension (Chrome + Firefox). Popup shell in `entrypoints/popup/` (`app`, `header`, `list`, `tool`). |
-| `apps/web` | `@workspace/web` | TanStack Start site. Routes: `/`, `/tools/$key`, `/sitemap.xml`, `/robots.txt`. |
+| `apps/extension` | `@workspace/extension` | WXT MV3 extension (Chrome + Firefox). Popup shell in `entrypoints/popup/` (`app`, `header`, `list`, `tool`), plus full-tab pages (`entrypoints/welcome`, `entrypoints/whats-new`) opened on install/update; uninstallers land on the website. |
+| `apps/web` | `@workspace/web` | TanStack Start site. Routes: `/`, `/tools/$key`, static pages (`/privacy`, `/terms`, `/changelog`, `/uninstall`), `/sitemap.xml`, `/robots.txt`. |
 | `packages/tools` | `@workspace/tools` | **All tools**, their pure logic (`lib/`), UI parts (`components/`), the registry (`db/tools.ts`) and the lazy component map (`tools/index.ts`). Source-only. |
 | `packages/ui` | `@workspace/ui` | Tailwind theme (`globals.css`) + shadcn/ui components. Source-only. |
 | `packages/{eslint,typescript}-config` | `@workspace/*` | Shared configs. |
