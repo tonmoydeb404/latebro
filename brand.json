@@ -1,0 +1,45 @@
+{
+  "appName": "Latebro",
+  "slug": "latebro",
+  "identifier": "latebro",
+  "version": "1.0.1",
+  "tagline": "Free tools that run in your browser",
+  "developer": {
+    "name": "Tonmoy Deb",
+    "website": "https://tonmoydeb.com",
+    "email": "tonmoydeb404@gmail.com"
+  },
+  "repository": "https://github.com/tonmoydeb404/latebro",
+  "licenseUrl": "https://github.com/tonmoydeb404/latebro/blob/main/LICENSE",
+  "description": {
+    "short": "Free utility tools in your browser: formatters, encoders, generators, CSV and Excel viewers and more. Nothing is uploaded.",
+    "long": "Latebro is a set of free utility tools that run entirely in your browser, as an extension popup and as a website: JSON, YAML, XML and SQL formatters, a fake data generator, JWT decoder, CSV and Excel tools, an invoice generator and more. Nothing you paste or open ever leaves your device."
+  },
+  "web": {
+    "description": {
+      "full": "Free utility tools that run entirely in your browser: JSON, YAML and XML formatters, fake data generator, JWT decoder and more. Nothing is uploaded.",
+      "short": "Free utility tools that run entirely in your browser. Nothing is uploaded.",
+      "app": "Free tools that run in your browser. Nothing you paste or open leaves your device."
+    },
+    "keywords": [
+      "developer tools",
+      "json formatter",
+      "yaml formatter",
+      "jwt decoder",
+      "csv viewer",
+      "fake data generator",
+      "browser extension",
+      "offline tools"
+    ],
+    "ogImage": {
+      "path": "/og.png",
+      "width": 1200,
+      "height": 630,
+      "alt": "Latebro — Free tools that run in your browser"
+    }
+  },
+  "extension": {
+    "description": "A powerful set of utility tools in your browser - formatters, encoders, generators, CSV and Excel viewers and more.",
+    "geckoId": "latebro@tonmoydeb.com"
+  }
+}
