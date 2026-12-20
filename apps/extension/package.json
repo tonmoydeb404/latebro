@@ -2,7 +2,7 @@
   "name": "@workspace/extension",
   "description": "A powerful set of utility tools in your browser - formatters, encoders, generators, CSV and Excel viewers and more.",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "scripts": {
     "dev": "wxt",
