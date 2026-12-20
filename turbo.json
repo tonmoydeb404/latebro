@@ -2,6 +2,9 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "globalEnv": ["NODE_ENV", "VITE_WEB_URL"],
+  // CHANGELOG.md is imported at build time by both apps (packages/tools/lib/changelog)
+  // but sits outside their package inputs, so it must bust every task cache.
+  "globalDependencies": ["CHANGELOG.md"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
