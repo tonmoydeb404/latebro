@@ -33,7 +33,6 @@ Latebro = a focused set of browser-only utility tools, shipped as a WXT extensio
 | `packages/tools` | `@workspace/tools` | **All tools**, their pure logic (`lib/`), UI parts (`components/`), the registry (`db/tools.ts`) and the lazy component map (`tools/index.ts`). Source-only. |
 | `packages/ui` | `@workspace/ui` | Tailwind theme (`globals.css`) + shadcn/ui components. Source-only. |
 | `packages/{eslint,typescript}-config` | `@workspace/*` | Shared configs. |
-| `landing/` | — | Old static landing page + privacy policy. Not in the workspace, not built. |
 
 Adding a tool (3 steps, see PLAN.md section 3): component in `packages/tools/src/tools/<key>.tsx`, entry in `db/tools.ts`, entry in `tools/index.ts`. Popup list, website list, `/tools/<key>` and the sitemap are generated from the registry.
 

@@ -19,7 +19,7 @@ Smoke-tested in a browser: every route renders; Excel viewer, CSV cleaner (merge
 | Marketing | UTM Builder, SEO Meta Checker, Schema (JSON-LD) Generator |
 | Business | Rate & Margin Calculators, Invoice/Quote Generator, Mileage & Expense Log |
 
-**Still open:** production domain and `VITE_WEB_URL`; web hosting target (TanStack Start); merge/link the old `landing/` page; privacy policy update for the website and local storage; bundle trimming (largest chunks: csv-cleaner I/O, faker `en`, jspdf, sql-formatter); per-tool manual QA; Firefox manual test; store listing text and screenshots.
+**Still open:** production domain and `VITE_WEB_URL`; web hosting target (TanStack Start); write a privacy policy covering the website and local storage (the old `landing/` site was removed); bundle trimming (largest chunks: csv-cleaner I/O, faker `en`, jspdf, sql-formatter); per-tool manual QA; Firefox manual test; store listing text and screenshots.
 
 ## 1. Goals
 
@@ -115,8 +115,8 @@ Not building: Zapier-style automation, CRM, booking, anything needing a server.
 3. `robots.txt` and `sitemap.xml` generated from the registry at build time.
 4. Prerender each `/tools/<key>` to static HTML for SEO (`vite-ssg` or Astro), plus a short "what it does / how to use it / privacy" text block per tool.
 5. 404 and unknown-tool page.
-6. Merge or link the existing static `landing/` site: either keep it at `/about` or fold its content into the new home. Link "Add to Chrome / Firefox" and GitHub from the header.
-7. Update `landing/privacy-policy.html` to cover the website: no input leaves the device, no tool input in analytics.
+6. Link "Add to Chrome / Firefox" and GitHub from the header.
+7. Write a privacy policy that covers the website and the extension: no input leaves the device, no tool input in analytics.
 8. Deploy: static host, rewrite `/tools/*` to `index.html`, set `VITE_WEB_URL` for the extension build.
 
 **Extension changes:** only the "Open full view" button and handoff so far. No new permissions needed (opening a tab with `window.open` works without any). Bump `package.json` version for each release.
@@ -142,7 +142,7 @@ Not building: Zapier-style automation, CRM, booking, anything needing a server.
 4. DONE: website polish: search/categories, meta tags, sitemap, robots, not-found page. Deploy config still open.
 5. DONE: CSV Viewer (shared `DataTable`, `FileDrop`, `FullViewLauncher`). NEXT: Excel Viewer (needs parser decision, see section 4).
 6. Phase 2 tools, a few at a time.
-7. Prerendering for SEO; merge landing page.
+7. Prerendering for SEO.
 8. Phase 3 after re-checking demand.
 
 Each step ends with all three builds passing and a manual check in the popup and the page.
