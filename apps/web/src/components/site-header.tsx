@@ -31,9 +31,7 @@ export function SiteHeader({
         aria-label={`${brand.name} home`}
         className="flex items-center gap-2 rounded-md focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
       >
-        <span className="text-signal grid size-7 place-items-center rounded-md bg-foreground">
-          <Logo className="w-4" />
-        </span>
+        <Logo className="size-7 shrink-0" />
         {!title && (
           <span className="font-semibold tracking-tight">{brand.name}</span>
         )}

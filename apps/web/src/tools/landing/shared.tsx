@@ -169,12 +169,7 @@ export function PopupFrame({
           >
             <ArrowLeft className="size-4" />
           </span>
-          <span
-            aria-hidden
-            className="text-signal grid size-7 shrink-0 place-items-center rounded-md bg-foreground"
-          >
-            <Logo className="w-4" />
-          </span>
+          <Logo className="size-7 shrink-0" />
           <span aria-hidden className="shrink-0 text-muted-foreground/60">
             /
           </span>

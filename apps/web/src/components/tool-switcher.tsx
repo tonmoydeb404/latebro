@@ -77,9 +77,7 @@ export function ToolSwitcher({ activeKey }: { activeKey: string }) {
       <SheetContent side="left" className="w-full gap-0 p-0 sm:max-w-sm">
         <SheetHeader className="border-b p-4">
           <SheetTitle className="flex items-center gap-2">
-            <span className="text-signal grid size-7 place-items-center rounded-md bg-foreground">
-              <Logo className="w-4" />
-            </span>
+            <Logo className="size-7 shrink-0" />
             {brand.name}
           </SheetTitle>
           <SheetDescription className="sr-only">

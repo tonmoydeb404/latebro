@@ -135,14 +135,9 @@ const PanelChrome = ({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        className="flex h-12 shrink-0 cursor-grab touch-none select-none items-center gap-2 border-b bg-background pr-1.5 pl-2 active:cursor-grabbing"
+        className="flex h-12 shrink-0 cursor-grab touch-none items-center gap-2 border-b bg-background pr-1.5 pl-2 select-none active:cursor-grabbing"
       >
-        <span
-          aria-hidden
-          className="text-signal grid size-7 shrink-0 place-items-center rounded-md bg-foreground"
-        >
-          <Logo className="w-4" />
-        </span>
+        <Logo className="size-7 shrink-0" />
         <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">
           {title}
         </h1>

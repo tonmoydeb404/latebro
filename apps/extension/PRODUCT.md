@@ -28,7 +28,7 @@ Opened from the toolbar for seconds at a time, over whatever page the person is 
 - Both light and dark must work; light is the default and the popup does not follow the system theme.
 
 ## Brand Commitments
-Name: Latebro. Tagline: "Free tools that run in your browser". Logo: `public/logo.svg` (orange zigzag mark).
+Name: Latebro. Tagline: "Free tools that run in your browser". Logo: `public/logo.svg` (ink L-arrow on the lime signal tile).
 
 ## Evidence on Hand
 Real tool registry only. No ratings, user counts or store links exist; do not invent them.

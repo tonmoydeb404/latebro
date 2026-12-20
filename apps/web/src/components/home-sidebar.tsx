@@ -37,9 +37,7 @@ export function HomeSidebar() {
     <>
       <header className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-2 md:hidden">
         <Link to="/" aria-label={`${brand.name} home`} className={homeLink}>
-          <span className="text-signal grid size-7 place-items-center rounded-md bg-foreground">
-            <Logo className="w-4" />
-          </span>
+          <Logo className="size-7 shrink-0" />
           <span className="font-semibold tracking-tight">{brand.name}</span>
         </Link>
         <div className="ml-auto flex items-center gap-1.5">
@@ -60,9 +58,7 @@ export function HomeSidebar() {
       <aside className="hidden w-60 shrink-0 flex-col border-r bg-background md:flex">
         <div className="flex h-12 shrink-0 items-center border-b px-3">
           <Link to="/" aria-label={`${brand.name} home`} className={homeLink}>
-            <span className="text-signal grid size-7 place-items-center rounded-md bg-foreground">
-              <Logo className="w-4" />
-            </span>
+            <Logo className="size-7 shrink-0" />
             <span className="font-semibold tracking-tight">{brand.name}</span>
           </Link>
         </div>
