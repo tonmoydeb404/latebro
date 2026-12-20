@@ -1,8 +1,13 @@
 import {
   CAPTURE_INTERVAL_MS,
+  hostOf,
   maxHeightPx,
   screenshotFileName,
 } from "@workspace/tools/lib/screenshot-core"
+import {
+  composeStyledShot,
+  resolveShotStyle,
+} from "@workspace/tools/lib/screenshot-style"
 import type {
   TCaptureOptions,
   TCaptureResult,
@@ -227,7 +232,13 @@ export async function captureTab(
       octx.fillRect(0, 0, out.width, out.height)
     }
     octx.drawImage(canvas, 0, 0)
-    const blob = await out.convertToBlob({
+    // Dress the stitched image up (frame, backdrop, spacing) when the popup
+    // chose a style; no style means the raw image, as always.
+    const style = resolveShotStyle(opts.style, format)
+    const composed = style
+      ? composeStyledShot(out, style, { scale, host: hostOf(tab.url ?? "") })
+      : out
+    const blob = await composed.convertToBlob({
       type: `image/${format}`,
       quality: 0.92,
     })
@@ -242,8 +253,8 @@ export async function captureTab(
     })
     return {
       filename,
-      width: out.width,
-      height: out.height,
+      width: composed.width,
+      height: composed.height,
       truncated,
       screens,
     }
