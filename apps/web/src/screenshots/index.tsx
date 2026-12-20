@@ -10,6 +10,12 @@ const SCALES = [1, 2, 3] as const
 
 const GROUPS = [
   {
+    id: "icons",
+    title: "Brand icons",
+    blurb:
+      "The Latebro mark as PNGs at every standard size, transparent background. 128×128 is the store icon both dashboards ask for; 16/32/48/64/96 are the manifest and listing sizes. Icons export at their exact size, so the scale switch does not apply.",
+  },
+  {
     id: "extension",
     title: "Extension",
     blurb:
@@ -29,6 +35,73 @@ const GROUPS = [
   },
 ] as const
 
+const IconCard = ({
+  asset,
+  busy,
+  onExport,
+  registerNode,
+}: {
+  asset: (typeof SCREENSHOT_ASSETS)[number]
+  busy: boolean
+  onExport: () => void
+  registerNode: (node: HTMLDivElement | null) => void
+}) => {
+  // Uniform preview box; the icon scales down to fit, exports stay 1:1.
+  const PREVIEW = 112
+  const previewScale = Math.min(1, PREVIEW / asset.width)
+  return (
+    <figure className="flex flex-col overflow-hidden rounded-xl border bg-card">
+      <div
+        className="flex items-center justify-center bg-muted/40 px-6 py-7"
+        style={{ height: PREVIEW + 56 }}
+      >
+        <div
+          style={{
+            width: asset.width * previewScale,
+            height: asset.height * previewScale,
+          }}
+        >
+          {/* export node: exact size, transparent background */}
+          <div
+            ref={registerNode}
+            style={{
+              width: asset.width,
+              height: asset.height,
+              transform: `scale(${previewScale})`,
+              transformOrigin: "top left",
+            }}
+          >
+            <asset.Component />
+          </div>
+        </div>
+      </div>
+      <figcaption className="flex items-center justify-between gap-2 border-t px-4 py-3">
+        <div className="min-w-0">
+          <p className="font-mono text-sm font-semibold">{asset.name}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {asset.note}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={onExport}
+          disabled={busy}
+          aria-label={`Download ${asset.name} PNG`}
+          className="shrink-0"
+        >
+          {busy ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <Download className="size-4" />
+          )}
+        </Button>
+      </figcaption>
+    </figure>
+  )
+}
+
 const ScreenshotsView = () => {
   const { busyId, progress, exportNode, exportAll } = usePngExport()
   const [scale, setScale] = useState<number>(2)
@@ -42,14 +115,16 @@ const ScreenshotsView = () => {
     []
   )
 
+  const exportScale = (group: string) => (group === "icons" ? 1 : scale)
+
   const handleExportAll = () => {
     void exportAll(
       SCREENSHOT_ASSETS.map((asset) => ({
         id: asset.id,
-        filename: assetFilename(asset, scale),
+        filename: assetFilename(asset, exportScale(asset.group)),
+        scale: exportScale(asset.group),
       })),
-      (id) => nodes.current.get(id),
-      scale
+      (id) => nodes.current.get(id)
     )
   }
 
@@ -65,7 +140,8 @@ const ScreenshotsView = () => {
           </span>{" "}
           · PNG · {scale}×{" "}
           <span className="hidden sm:inline">
-            ({scale === 1 ? "declared dimensions" : `declared size × ${scale}`})
+            ({scale === 1 ? "declared dimensions" : `declared size × ${scale}`};
+            icons always 1×)
           </span>
         </p>
 
@@ -126,26 +202,48 @@ const ScreenshotsView = () => {
             <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
               {group.blurb}
             </p>
-            <div className="mt-6 grid gap-6">
-              {assets.map((asset) => (
-                <FrameCard
-                  key={asset.id}
-                  asset={asset}
-                  scale={scale}
-                  busy={busyId === asset.id}
-                  onExport={() => {
-                    const node = nodes.current.get(asset.id)
-                    if (node) {
-                      void exportNode(asset.id, node, {
-                        scale,
-                        filename: assetFilename(asset, scale),
-                      })
-                    }
-                  }}
-                  registerNode={registerNode(asset.id)}
-                />
-              ))}
-            </div>
+            {group.id === "icons" ? (
+              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {assets.map((asset) => (
+                  <IconCard
+                    key={asset.id}
+                    asset={asset}
+                    busy={busyId === asset.id}
+                    onExport={() => {
+                      const node = nodes.current.get(asset.id)
+                      if (node) {
+                        void exportNode(asset.id, node, {
+                          scale: 1,
+                          filename: assetFilename(asset, 1),
+                        })
+                      }
+                    }}
+                    registerNode={registerNode(asset.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-6 grid gap-6">
+                {assets.map((asset) => (
+                  <FrameCard
+                    key={asset.id}
+                    asset={asset}
+                    scale={scale}
+                    busy={busyId === asset.id}
+                    onExport={() => {
+                      const node = nodes.current.get(asset.id)
+                      if (node) {
+                        void exportNode(asset.id, node, {
+                          scale,
+                          filename: assetFilename(asset, scale),
+                        })
+                      }
+                    }}
+                    registerNode={registerNode(asset.id)}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         )
       })}

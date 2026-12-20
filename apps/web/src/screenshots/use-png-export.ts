@@ -52,16 +52,18 @@ export function usePngExport() {
 
   const exportAll = useCallback(
     async (
-      assets: { id: string; filename: string }[],
-      getNode: (id: string) => HTMLElement | undefined,
-      scale: number
+      assets: { id: string; filename: string; scale: number }[],
+      getNode: (id: string) => HTMLElement | undefined
     ) => {
       for (let i = 0; i < assets.length; i++) {
         const asset = assets[i]!
         const node = getNode(asset.id)
         if (!node) continue
         setProgress(`${i + 1} / ${assets.length}`)
-        await exportNode(asset.id, node, { scale, filename: asset.filename })
+        await exportNode(asset.id, node, {
+          scale: asset.scale,
+          filename: asset.filename,
+        })
         // Let the browser settle the previous download before the next one.
         await delay(400)
       }

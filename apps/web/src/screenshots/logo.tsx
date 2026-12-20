@@ -1,3 +1,4 @@
+import type { ComponentType } from "react"
 import { fontMono, fontSans, palette } from "./palette"
 
 type Props = {
@@ -35,57 +36,71 @@ export function BrandMark({ size = 32, className }: Props) {
   )
 }
 
-/** Logo lockup: mark + wordmark, sized in px, with an optional tag chip. */
-export const BrandLockup = ({
-  markSize = 40,
-  fontSize = 28,
-  color = palette.ink,
-  tag,
-}: {
-  markSize?: number
-  fontSize?: number
-  color?: string
-  tag?: string
-}) => (
-  <div
-    style={{
-      display: "flex",
-      alignItems: "center",
-      gap: markSize * 0.32,
-    }}
-  >
-    <BrandMark size={markSize} />
-    <span
+/** Logo lockup: mark + wordmark, sized in px, with an optional tag chip. */ export const BrandLockup =
+  ({
+    markSize = 40,
+    fontSize = 28,
+    color = palette.ink,
+    tag,
+  }: {
+    markSize?: number
+    fontSize?: number
+    color?: string
+    tag?: string
+  }) => (
+    <div
       style={{
-        fontFamily: fontSans,
-        fontSize,
-        fontWeight: 700,
-        letterSpacing: "-0.02em",
-        color,
-        lineHeight: 1,
+        display: "flex",
+        alignItems: "center",
+        gap: markSize * 0.32,
       }}
     >
-      Latebro
-    </span>
-    {tag ? (
+      <BrandMark size={markSize} />
       <span
         style={{
-          fontFamily: fontMono,
-          fontSize: fontSize * 0.4,
-          fontWeight: 600,
-          letterSpacing: "0.06em",
-          textTransform: "uppercase",
-          color: "#14171f",
-          background: palette.lime,
-          borderRadius: 999,
-          padding: `${fontSize * 0.16}px ${fontSize * 0.48}px`,
-          lineHeight: 1.2,
-          whiteSpace: "nowrap",
-          flexShrink: 0,
+          fontFamily: fontSans,
+          fontSize,
+          fontWeight: 700,
+          letterSpacing: "-0.02em",
+          color,
+          lineHeight: 1,
         }}
       >
-        {tag}
+        Latebro
       </span>
-    ) : null}
-  </div>
-)
+      {tag ? (
+        <span
+          style={{
+            fontFamily: fontMono,
+            fontSize: fontSize * 0.4,
+            fontWeight: 600,
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
+            color: "#14171f",
+            background: palette.lime,
+            borderRadius: 999,
+            padding: `${fontSize * 0.16}px ${fontSize * 0.48}px`,
+            lineHeight: 1.2,
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+          }}
+        >
+          {tag}
+        </span>
+      ) : null}
+    </div>
+  )
+
+/**
+ * Transparent-background PNG frame: the mark at one exact size. Used by the
+ * Brand icons section — every icon exports at its declared dimensions with
+ * transparency preserved (no paper background).
+ */
+export const makeLogoFrame = (size: number): ComponentType =>
+  function LogoFrame() {
+    return (
+      <div style={{ width: size, height: size, background: "transparent" }}>
+        <BrandMark size={size} />
+      </div>
+    )
+  }

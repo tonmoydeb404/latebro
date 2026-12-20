@@ -15,12 +15,17 @@ import {
   PopupFrame,
   SpreadsheetsFrame,
 } from "./feature-frames"
+import { makeLogoFrame } from "./logo"
 
 export type ScreenshotAsset = {
   id: string
   name: string
-  /** "extension" | "website" = 1280x800 listing shots; "tiles" = cover, promo tiles & previews. */
-  group: "extension" | "website" | "tiles"
+  /**
+   * "icons" = brand mark PNGs at fixed sizes (exported at 1x, transparent);
+   * "extension" | "website" = 1280x800 listing shots; "tiles" = cover, promo
+   * tiles & previews.
+   */
+  group: "icons" | "extension" | "website" | "tiles"
   width: number
   height: number
   note: string
@@ -40,6 +45,78 @@ export type ScreenshotAsset = {
  * caps a listing at five — mix and match.
  */
 export const SCREENSHOT_ASSETS: ScreenshotAsset[] = [
+  {
+    id: "logo-16",
+    name: "16×16",
+    group: "icons",
+    width: 16,
+    height: 16,
+    note: "Favicon, toolbar",
+    Component: makeLogoFrame(16),
+  },
+  {
+    id: "logo-32",
+    name: "32×32",
+    group: "icons",
+    width: 32,
+    height: 32,
+    note: "Toolbar, manifest icon",
+    Component: makeLogoFrame(32),
+  },
+  {
+    id: "logo-48",
+    name: "48×48",
+    group: "icons",
+    width: 48,
+    height: 48,
+    note: "Manifest icon, extensions page",
+    Component: makeLogoFrame(48),
+  },
+  {
+    id: "logo-64",
+    name: "64×64",
+    group: "icons",
+    width: 64,
+    height: 64,
+    note: "Manifest icon (Firefox)",
+    Component: makeLogoFrame(64),
+  },
+  {
+    id: "logo-96",
+    name: "96×96",
+    group: "icons",
+    width: 96,
+    height: 96,
+    note: "Firefox Add-ons list icon",
+    Component: makeLogoFrame(96),
+  },
+  {
+    id: "logo-128",
+    name: "128×128",
+    group: "icons",
+    width: 128,
+    height: 128,
+    note: "Store icon upload (Chrome & Firefox)",
+    Component: makeLogoFrame(128),
+  },
+  {
+    id: "logo-256",
+    name: "256×256",
+    group: "icons",
+    width: 256,
+    height: 256,
+    note: "Social avatar, marketplace",
+    Component: makeLogoFrame(256),
+  },
+  {
+    id: "logo-512",
+    name: "512×512",
+    group: "icons",
+    width: 512,
+    height: 512,
+    note: "Master, README",
+    Component: makeLogoFrame(512),
+  },
   {
     id: "ext-popup",
     name: "Popup",
@@ -151,6 +228,8 @@ export const SCREENSHOT_ASSETS: ScreenshotAsset[] = [
 ]
 
 export const assetFilename = (asset: ScreenshotAsset, scale: number) =>
-  `latebro-${asset.id}-${asset.width}x${asset.height}${
-    scale > 1 ? `@${scale}x` : ""
-  }.png`
+  asset.group === "icons"
+    ? `${asset.id.replace("logo", "latebro-logo")}.png`
+    : `latebro-${asset.id}-${asset.width}x${asset.height}${
+        scale > 1 ? `@${scale}x` : ""
+      }.png`
