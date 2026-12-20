@@ -16,6 +16,11 @@ jobs:
   quality:
     name: Quality
     runs-on: ubuntu-latest
+    env:
+      # Public origin of the web app (canonical/OG URLs, extension
+      # host_permissions). turbo.json lists it in globalEnv, so builds only
+      # rebuild when it changes.
+      VITE_WEB_URL: https://latebro.tonmoydeb.com
 
     steps:
       - uses: actions/checkout@v4
