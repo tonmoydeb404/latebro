@@ -119,7 +119,7 @@ Not building: Zapier-style automation, CRM, booking, anything needing a server.
 7. Write a privacy policy that covers the website and the extension: no input leaves the device, no tool input in analytics.
 8. Deploy: static host, rewrite `/tools/*` to `index.html`, set `VITE_WEB_URL` for the extension build.
 
-**Extension changes:** the "Open full view" handoff, the right-click "Add to note" clip (`contextMenus`), and full-tab pages: a welcome page on first install and a "What's new" page on update (both via `onInstalled`); uninstallers land on the website's `/uninstall` page (`runtime.setUninstallURL`). Bump `package.json` version for each release.
+**Extension changes:** the "Open full view" handoff, the right-click "Add to note" clip (`contextMenus`), and the lifecycle pages, all hosted by the website so they share one design: `/welcome` on first install and `/changelog` (newest entry on top) on update (both opened via `onInstalled`), and `/uninstall` for uninstallers (`runtime.setUninstallURL`). Bump `package.json` version for each release.
 
 ## 6. Constraints and risks
 

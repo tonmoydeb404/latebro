@@ -3,7 +3,15 @@ import { clearPendingInput } from "@workspace/tools/lib/site"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Github, House, Search } from "lucide-react"
+import {
+  FileText,
+  Github,
+  History,
+  House,
+  Search,
+  Shield,
+  Sparkles,
+} from "lucide-react"
 
 import { Highlight } from "~/components/highlight"
 import { useHomeSearch } from "~/components/home-search"
@@ -19,6 +27,14 @@ const homeLink =
 
 const navItem =
   "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+
+/** The static pages, one click away from every page of the home chrome. */
+const PAGES = [
+  { to: "/welcome", label: "Welcome", icon: Sparkles },
+  { to: "/changelog", label: "Changelog", icon: History },
+  { to: "/privacy", label: "Privacy", icon: Shield },
+  { to: "/terms", label: "Terms", icon: FileText },
+] as const
 
 /**
  * Home chrome: a permanent, non-collapsible list of every tool on the left,
@@ -124,6 +140,26 @@ export function HomeSidebar() {
               </ul>
             </div>
           ))}
+          {!searching && (
+            <div className="mt-3 border-t pt-3">
+              <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">
+                Pages
+              </p>
+              <ul>
+                {PAGES.map((p) => {
+                  const Icon = p.icon
+                  return (
+                    <li key={p.to}>
+                      <Link to={p.to} className={navItem}>
+                        <Icon className="size-4 shrink-0 text-muted-foreground" />
+                        {p.label}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
           {searching && groups.length === 0 && (
             <p className="px-2 py-6 text-center text-sm text-muted-foreground">
               No tool found.

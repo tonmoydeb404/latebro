@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { brand } from "~/lib/brand"
 import { LegalPage, Section } from "~/components/legal-page"
 
-export const Route = createFileRoute("/terms")({
+export const Route = createFileRoute("/_home/terms")({
   head: () => {
     const title = `Terms of Use | ${brand.name}`
     const description =

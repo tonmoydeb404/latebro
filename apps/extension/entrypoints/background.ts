@@ -38,9 +38,9 @@ const createMenus = () => {
 export default defineBackground(() => {
   createMenus()
 
-  // The uninstall goodbye lives on the website: when it opens, this
-  // extension is already gone, so it can't be an extension page. The URL
-  // only sticks for the session, so (re)set it on every worker start.
+  // The lifecycle pages (welcome, what's new, uninstall goodbye) all live on
+  // the website, so they are designed and hosted in one place. This URL only
+  // sticks for the session, so (re)set it on every worker start.
   browser.runtime
     .setUninstallURL(`${SITE_URL.replace(/\/$/, "")}/uninstall`)
     .catch(() => {})
@@ -59,18 +59,20 @@ export default defineBackground(() => {
 
   browser.runtime.onInstalled.addListener((details) => {
     console.log(`${brand.appName} ${details.reason}`, details)
-    // A fresh install gets the welcome page; an update gets what's new.
-    // The browser only allows opening a tab from this event, so keep it
-    // to one page.
+    // A fresh install gets the welcome page; an update opens the changelog,
+    // whose first entry is always the newest. Like the uninstall goodbye,
+    // both live on the website so every lifecycle page is designed and
+    // hosted in one place. The browser only allows opening a tab from this
+    // event, so keep it to one page.
     const page =
       details.reason === "install"
-        ? "/welcome.html"
+        ? "/welcome"
         : details.reason === "update"
-          ? "/whats-new.html"
+          ? "/changelog"
           : undefined
     if (page) {
       browser.tabs
-        .create({ url: browser.runtime.getURL(page) })
+        .create({ url: `${SITE_URL.replace(/\/$/, "")}${page}` })
         .catch((e) => console.warn("open page:", e))
     }
   })

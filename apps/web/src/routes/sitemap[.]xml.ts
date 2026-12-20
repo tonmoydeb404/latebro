@@ -11,6 +11,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const site = webUrl.replace(/\/$/, "")
         const paths = [
           "/",
+          "/welcome",
           "/privacy",
           "/terms",
           "/changelog",

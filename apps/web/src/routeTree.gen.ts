@@ -10,28 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as HomeRouteImport } from './routes/_home'
-import { Route as ChangelogRouteImport } from './routes/changelog'
-import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
-import { Route as UninstallRouteImport } from './routes/uninstall'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
+import { Route as HomeChangelogRouteImport } from './routes/_home/changelog'
+import { Route as HomePrivacyRouteImport } from './routes/_home/privacy'
+import { Route as HomeTermsRouteImport } from './routes/_home/terms'
+import { Route as HomeUninstallRouteImport } from './routes/_home/uninstall'
+import { Route as HomeWelcomeRouteImport } from './routes/_home/welcome'
 import { Route as ToolsKeyRouteImport } from './routes/tools/$key'
 
 const HomeRoute = HomeRouteImport.update({
   id: '/_home',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChangelogRoute = ChangelogRouteImport.update({
-  id: '/changelog',
-  path: '/changelog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -44,24 +35,39 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UninstallRoute = UninstallRouteImport.update({
-  id: '/uninstall',
-  path: '/uninstall',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HomeIndexRoute = HomeIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeChangelogRoute = HomeChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomePrivacyRoute = HomePrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeTermsRoute = HomeTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeUninstallRoute = HomeUninstallRouteImport.update({
+  id: '/uninstall',
+  path: '/uninstall',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeWelcomeRoute = HomeWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => HomeRoute,
 } as any)
 const ToolsKeyRoute = ToolsKeyRouteImport.update({
@@ -72,36 +78,39 @@ const ToolsKeyRoute = ToolsKeyRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof HomeIndexRoute
-  '/changelog': typeof ChangelogRoute
-  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
-  '/uninstall': typeof UninstallRoute
+  '/changelog': typeof HomeChangelogRoute
+  '/privacy': typeof HomePrivacyRoute
+  '/terms': typeof HomeTermsRoute
+  '/uninstall': typeof HomeUninstallRoute
+  '/welcome': typeof HomeWelcomeRoute
   '/tools/$key': typeof ToolsKeyRoute
 }
 export interface FileRoutesByTo {
-  '/changelog': typeof ChangelogRoute
-  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
-  '/uninstall': typeof UninstallRoute
+  '/changelog': typeof HomeChangelogRoute
+  '/privacy': typeof HomePrivacyRoute
+  '/terms': typeof HomeTermsRoute
+  '/uninstall': typeof HomeUninstallRoute
+  '/welcome': typeof HomeWelcomeRoute
   '/tools/$key': typeof ToolsKeyRoute
   '/': typeof HomeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_home': typeof HomeRouteWithChildren
-  '/changelog': typeof ChangelogRoute
-  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
-  '/uninstall': typeof UninstallRoute
+  '/_home/changelog': typeof HomeChangelogRoute
+  '/_home/privacy': typeof HomePrivacyRoute
+  '/_home/terms': typeof HomeTermsRoute
+  '/_home/uninstall': typeof HomeUninstallRoute
+  '/_home/welcome': typeof HomeWelcomeRoute
   '/tools/$key': typeof ToolsKeyRoute
   '/_home/': typeof HomeIndexRoute
 }
@@ -109,48 +118,47 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/changelog'
-    | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/terms'
     | '/tools'
+    | '/changelog'
+    | '/privacy'
+    | '/terms'
     | '/uninstall'
+    | '/welcome'
     | '/tools/$key'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/changelog'
-    | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/terms'
     | '/tools'
+    | '/changelog'
+    | '/privacy'
+    | '/terms'
     | '/uninstall'
+    | '/welcome'
     | '/tools/$key'
     | '/'
   id:
     | '__root__'
     | '/_home'
-    | '/changelog'
-    | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/terms'
     | '/tools'
-    | '/uninstall'
+    | '/_home/changelog'
+    | '/_home/privacy'
+    | '/_home/terms'
+    | '/_home/uninstall'
+    | '/_home/welcome'
     | '/tools/$key'
     | '/_home/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   HomeRoute: typeof HomeRouteWithChildren
-  ChangelogRoute: typeof ChangelogRoute
-  PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRouteWithChildren
-  UninstallRoute: typeof UninstallRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -160,20 +168,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof HomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/changelog': {
-      id: '/changelog'
-      path: '/changelog'
-      fullPath: '/changelog'
-      preLoaderRoute: typeof ChangelogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -190,13 +184,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/tools': {
       id: '/tools'
       path: '/tools'
@@ -204,18 +191,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/uninstall': {
-      id: '/uninstall'
-      path: '/uninstall'
-      fullPath: '/uninstall'
-      preLoaderRoute: typeof UninstallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_home/': {
       id: '/_home/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof HomeIndexRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/changelog': {
+      id: '/_home/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof HomeChangelogRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/privacy': {
+      id: '/_home/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof HomePrivacyRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/terms': {
+      id: '/_home/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof HomeTermsRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/uninstall': {
+      id: '/_home/uninstall'
+      path: '/uninstall'
+      fullPath: '/uninstall'
+      preLoaderRoute: typeof HomeUninstallRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/welcome': {
+      id: '/_home/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof HomeWelcomeRouteImport
       parentRoute: typeof HomeRoute
     }
     '/tools/$key': {
@@ -229,10 +244,20 @@ declare module '@tanstack/react-router' {
 }
 
 interface HomeRouteChildren {
+  HomeChangelogRoute: typeof HomeChangelogRoute
+  HomePrivacyRoute: typeof HomePrivacyRoute
+  HomeTermsRoute: typeof HomeTermsRoute
+  HomeUninstallRoute: typeof HomeUninstallRoute
+  HomeWelcomeRoute: typeof HomeWelcomeRoute
   HomeIndexRoute: typeof HomeIndexRoute
 }
 
 const HomeRouteChildren: HomeRouteChildren = {
+  HomeChangelogRoute: HomeChangelogRoute,
+  HomePrivacyRoute: HomePrivacyRoute,
+  HomeTermsRoute: HomeTermsRoute,
+  HomeUninstallRoute: HomeUninstallRoute,
+  HomeWelcomeRoute: HomeWelcomeRoute,
   HomeIndexRoute: HomeIndexRoute,
 }
 
@@ -250,13 +275,9 @@ const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRouteWithChildren,
-  ChangelogRoute: ChangelogRoute,
-  PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  TermsRoute: TermsRoute,
   ToolsRoute: ToolsRouteWithChildren,
-  UninstallRoute: UninstallRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
