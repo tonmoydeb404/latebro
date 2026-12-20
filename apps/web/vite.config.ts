@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
+import { nitro } from "nitro/vite"
 import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
@@ -10,6 +11,9 @@ export default defineConfig({
     tailwindcss(),
     // TanStack Start must come before the React plugin.
     tanstackStart(),
+    // Deployment target: picks up the Vercel preset automatically when
+    // building on Vercel (VERCEL=1), node-server output otherwise.
+    nitro(),
     viteReact(),
   ],
 })
