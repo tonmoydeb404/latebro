@@ -9,14 +9,21 @@ import panelCss from "./panel.css?inline"
 /**
  * The in-page tool window: a small floating panel rendered in a closed shadow
  * root with the real theme CSS inlined, so tools look exactly like they do in
- * the popup. Draggable from its header, defaults to the top-right corner, and
- * remembers where the person put it for the rest of the tab session. One
- * window at a time (it registers the shared tool-stop handler).
+ * the popup. The host layer resets page-inherited styles first, so the page's
+ * dark mode can't bleed into the window. Draggable from its header, defaults
+ * to the top-right corner, and remembers where the person put it for the rest
+ * of the tab session. One window at a time (it registers the shared
+ * tool-stop handler).
  */
 
 const WIDTH = 360
+// The popup itself is 360×600. Capping the in-page window at the popup's
+// height (content scrolls inside) makes it read as the same compact menu
+// instead of a sheet that stretches with its content.
+const MAX_HEIGHT = 600
+// Never let a drag park the window where it would collapse to a sliver.
+const MIN_HEIGHT = 240
 const MARGIN = 12
-const HEADER_HEIGHT = 48
 
 type Pos = { x: number; y: number }
 
@@ -31,7 +38,9 @@ const clampPos = (p: Pos): Pos => ({
   ),
   y: Math.min(
     Math.max(p.y, MARGIN),
-    Math.max(MARGIN, window.innerHeight - HEADER_HEIGHT - MARGIN)
+    // Keep MIN_HEIGHT of usable window below the header, not just the
+    // header strip itself.
+    Math.max(MARGIN, window.innerHeight - MIN_HEIGHT - 24)
   ),
 })
 
@@ -120,15 +129,20 @@ const PanelChrome = ({
     <div
       dir="ltr"
       className={cn(
-        "pointer-events-auto fixed flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-xl border bg-background font-sans text-base leading-normal shadow-2xl",
+        "pointer-events-auto fixed flex flex-col overflow-hidden rounded-xl border bg-background font-sans text-base leading-normal text-foreground shadow-2xl",
         dark && "dark"
       )}
       style={{
         left: pos.x,
         top: pos.y,
         width: `${windowWidth()}px`,
-        // Never grow past the viewport below the window's own position.
-        maxHeight: `calc(100vh - ${pos.y + 24}px)`,
+        // Popup-sized menu: never taller than the popup itself, and never
+        // past the viewport below the window's own position. The body
+        // scrolls (overflow-y-auto).
+        maxHeight: `min(${MAX_HEIGHT}px, calc(100vh - ${pos.y + 24}px))`,
+        // UA-drawn widgets (inputs, scrollbars) follow the window's own theme,
+        // never the page's color-scheme.
+        colorScheme: dark ? "dark" : "light",
       }}
     >
       <header
@@ -173,9 +187,12 @@ export function mountToolPanel(opts: {
   w.__latebroPanel = opts.id
 
   const host = document.createElement("div")
-  // A transparent full-viewport layer; only the window itself takes clicks.
+  // `all:initial` cuts the page's inherited styles (color, font, color-scheme,
+  // …) off at the host, so a dark page like GitHub can't restyle the window;
+  // the panel root re-declares everything the shadow tree needs. The layout
+  // properties after it are what the layer itself requires.
   host.style.cssText =
-    "display:block;position:fixed;inset:0;z-index:2147483647;pointer-events:none;margin:0;padding:0;border:0"
+    "all:initial;display:block;position:fixed;inset:0;z-index:2147483647;pointer-events:none;margin:0;padding:0;border:0"
   host.setAttribute("data-latebro-panel", opts.id)
 
   const shadow = host.attachShadow({ mode: "closed" })
