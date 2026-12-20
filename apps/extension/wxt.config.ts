@@ -19,12 +19,15 @@ export default defineConfig({
     // activeTab + scripting: inspect the current tab on click only, no
     // broad host permissions (no "read all sites" warning). browsingData:
     // the DNS Flush tool clears the HTTP cache (no hosts involved).
+    // contextMenus: right-click "Add to note" clips selections into the
+    // popup's Notes tool (handed over via "storage").
     permissions: [
       "storage",
       "activeTab",
       "scripting",
       "downloads",
       "browsingData",
+      "contextMenus",
     ],
     // Lets the extension talk to the companion web app (see .env.example).
     commands: {

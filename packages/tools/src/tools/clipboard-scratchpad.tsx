@@ -4,6 +4,7 @@ import {
   TSnippet,
   useScratchpad,
 } from "@workspace/tools/lib/clipboard-scratchpad-store"
+import { takeScratchpadInbox } from "@workspace/tools/lib/scratchpad-inbox"
 import { useCopy } from "@workspace/tools/lib/use-copy"
 import {
   AlertDialog,
@@ -16,13 +17,7 @@ import {
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
+import { cn } from "@workspace/ui/lib/utils"
 import { Textarea } from "@workspace/ui/components/textarea"
 import {
   Tooltip,
@@ -30,10 +25,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
-import { Check, Copy, Plus, Trash2 } from "lucide-react"
+import { Check, Copy, FileText, Pin, Plus, Trash2 } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 const SAVE_DELAY = 150
+
+/** Same row style as the popup's tool list: muted icon, label, no chrome. */
+const rowClass =
+  "h-8 w-full justify-start gap-2.5 rounded-md px-2 font-normal text-foreground"
 
 const titleOf = (n: TSnippet) =>
   n.title.trim() || n.text.trim().split("\n")[0]?.slice(0, 60) || "Empty note"
@@ -103,6 +102,28 @@ export const ClipboardScratchpad = () => {
     timer.current = setTimeout(flush, SAVE_DELAY)
   }
 
+  // Notes queued by the right-click menu land here the first time Notes
+  // opens after a clip, which then becomes the open note.
+  const mergeRef = useRef(sp.mergeIncoming)
+  useEffect(() => {
+    mergeRef.current = sp.mergeIncoming
+  })
+  useEffect(() => {
+    let live = true
+    takeScratchpadInbox().then((queued) => {
+      if (!live || !queued.length) return
+      mergeRef.current(queued)
+      const newest = queued.reduce((a, b) =>
+        b.updatedAt >= a.updatedAt ? b : a
+      )
+      setActiveId(newest.id)
+      setDraft(newest.text)
+    })
+    return () => {
+      live = false
+    }
+  }, [])
+
   const open = (id: string | null) => {
     flush()
     const note = notes.find((n) => n.id === id)
@@ -148,6 +169,10 @@ export const ClipboardScratchpad = () => {
   const label = (n: TSnippet) =>
     n.id === activeId ? titleOf({ ...n, text: draft }) : titleOf(n)
 
+  // A started-but-unsaved note shows as the "New note" row.
+  const drafting = !current && !empty
+  const showList = notes.length > 0 || drafting
+
   const status = sp.error ? (
     <span className="text-destructive">Not saved</span>
   ) : !current && empty ? null : saving ? (
@@ -162,26 +187,65 @@ export const ClipboardScratchpad = () => {
   return (
     <TooltipProvider delayDuration={300}>
       <div className="flex h-[32rem] flex-col">
-        <div className="flex items-center gap-2 border-b px-4 py-2">
-          <Select
-            value={current ? current.id : ""}
-            onValueChange={(v) => open(v)}
+        {showList && (
+          <nav
+            aria-label="Saved notes"
+            className="scroll-thin max-h-44 shrink-0 overflow-y-auto border-b px-2 py-2"
           >
-            <SelectTrigger
-              className="min-w-0 flex-1"
-              aria-label="Choose a note"
-            >
-              <SelectValue placeholder="New note" />
-            </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <ul>
+              {drafting && (
+                <li>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={newNote}
+                    className={cn(rowClass, "bg-accent text-accent-foreground")}
+                    aria-current="true"
+                  >
+                    <Plus className="text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate text-left">
+                      New note
+                    </span>
+                  </Button>
+                </li>
+              )}
               {notes.map((n) => (
-                <SelectItem key={n.id} value={n.id}>
-                  {label(n)}
-                </SelectItem>
+                <li key={n.id}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    title={titleOf(n)}
+                    onClick={() => open(n.id)}
+                    className={cn(
+                      rowClass,
+                      n.id === activeId && "bg-accent text-accent-foreground"
+                    )}
+                    aria-current={n.id === activeId ? "true" : undefined}
+                  >
+                    <FileText className="text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate text-left">
+                      {label(n)}
+                    </span>
+                    {n.pinned && (
+                      <Pin
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                        fill="currentColor"
+                        aria-label="Pinned"
+                      />
+                    )}
+                  </Button>
+                </li>
               ))}
-            </SelectContent>
-          </Select>
+            </ul>
+          </nav>
+        )}
 
+        <div className="flex h-9 shrink-0 items-center gap-1 border-b px-2">
+          <Button size="sm" onClick={newNote} disabled={!current && empty}>
+            <Plus />
+            New
+          </Button>
+          <span className="flex-1" aria-hidden />
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -210,10 +274,6 @@ export const ClipboardScratchpad = () => {
             </TooltipTrigger>
             <TooltipContent>Delete note</TooltipContent>
           </Tooltip>
-          <Button size="sm" onClick={newNote} disabled={!current && empty}>
-            <Plus />
-            New
-          </Button>
         </div>
 
         <Textarea

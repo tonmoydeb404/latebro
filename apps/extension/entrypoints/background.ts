@@ -2,6 +2,7 @@ import { brand } from "../lib/brand"
 import { launchColorPicker } from "../lib/color-picker"
 import { stopActivePageTool } from "../lib/page-tools"
 import { captureTab } from "../lib/screenshot"
+import { queueScratchpadNote } from "@workspace/tools/lib/scratchpad-inbox"
 
 /** Bundled page-window scripts, injected on demand (one tool at a time). */
 const PANEL_FILES = {
@@ -15,7 +16,39 @@ const setBadge = (text: string) => {
     browser.action.setBadgeBackgroundColor({ color: "#e11d48" }).catch(() => {})
 }
 
+const NOTE_MENU_ID = "latebro:add-to-note"
+
+// Menus last for the browser session, so (re)create on every service-worker
+// start; a repeat id is rejected/thrown and ignored.
+const createMenus = () => {
+  try {
+    Promise.resolve(
+      browser.contextMenus.create({
+        id: NOTE_MENU_ID,
+        title: "Add to note",
+        contexts: ["selection"],
+      })
+    ).catch(() => {})
+  } catch {
+    // Firefox throws on a duplicate id instead of rejecting.
+  }
+}
+
 export default defineBackground(() => {
+  createMenus()
+
+  // Right-click a selection to clip it into the popup's Notes tool. The
+  // note appears next time Notes opens; the badge says the clip was kept.
+  browser.contextMenus.onClicked.addListener((info) => {
+    if (info.menuItemId !== NOTE_MENU_ID) return
+    queueScratchpadNote(info.selectionText ?? "")
+      .then(() => {
+        setBadge("+1")
+        setTimeout(() => setBadge(""), 1500)
+      })
+      .catch((e) => console.warn("add to note:", e))
+  })
+
   browser.runtime.onInstalled.addListener((details) => {
     console.log(`${brand.appName} installed`, details)
   })

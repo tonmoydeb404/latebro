@@ -17,6 +17,19 @@ const newId = () =>
     ? crypto.randomUUID()
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 
+/** A blank note with fresh timestamps (also used by the context-menu inbox). */
+export const createSnippet = (text: string, title = ""): TSnippet => {
+  const now = Date.now()
+  return {
+    id: newId(),
+    title: title.trim(),
+    text,
+    pinned: false,
+    createdAt: now,
+    updatedAt: now,
+  }
+}
+
 const isSnippet = (v: unknown): v is TSnippet => {
   if (!v || typeof v !== "object") return false
   const s = v as Record<string, unknown>
@@ -86,20 +99,21 @@ export const useScratchpad = () => {
 
   const add = useCallback(
     (text: string, title = ""): string => {
-      const now = Date.now()
-      const id = newId()
-      commit([
-        {
-          id,
-          title: title.trim(),
-          text,
-          pinned: false,
-          createdAt: now,
-          updatedAt: now,
-        },
-        ...snippets,
-      ])
-      return id
+      const note = createSnippet(text, title)
+      commit([note, ...snippets])
+      return note.id
+    },
+    [commit, snippets]
+  )
+
+  /** Prepends notes queued by the extension's context menu, skipping ids
+      that already exist. Returns how many were added. */
+  const mergeIncoming = useCallback(
+    (fresh: TSnippet[]): number => {
+      const have = new Set(snippets.map((s) => s.id))
+      const unique = fresh.filter((s) => !have.has(s.id))
+      if (unique.length) commit([...unique, ...snippets])
+      return unique.length
     },
     [commit, snippets]
   )
@@ -160,6 +174,7 @@ export const useScratchpad = () => {
     snippets,
     error,
     add,
+    mergeIncoming,
     update,
     togglePin,
     remove,
