@@ -101,8 +101,6 @@ const FamilyCard = ({
   share: number
   onHover: (family: string | null) => void
 }) => {
-  const main = g.weights[0]?.weight ?? "400"
-  const italic = g.styles.includes("italic")
   return (
     <AccordionItem
       value={g.family}
@@ -116,16 +114,7 @@ const FamilyCard = ({
       >
         <span className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <span className="min-w-0 space-y-1">
-            <span
-              className="block truncate text-lg leading-tight"
-              style={{
-                fontFamily: `${quote(g.family)}, sans-serif`,
-                fontWeight: Number(main) || 400,
-                fontStyle: italic ? "italic" : "normal",
-              }}
-            >
-              {g.family}
-            </span>
+            <span className="block truncate text-lg leading-tight">{g.family}</span>
             <span className="block text-xs text-muted-foreground">
               {KIND_LABEL[g.kind]}
               {g.weights.length > 1 ? ` · ${g.weights.length} weights` : ""}
@@ -158,22 +147,26 @@ const FamilyDetails = ({
   const shown = canShow(g.family)
   return (
     <div className="space-y-4">
-      <p
-        className="rounded-xl border bg-background p-3 text-2xl leading-tight break-words"
-        style={{
-          fontFamily: `${quote(g.family)}, sans-serif`,
-          fontWeight: Number(main) || 400,
-          fontStyle: italic ? "italic" : "normal",
-        }}
-      >
-        {g.sample || "The quick brown fox jumps over the lazy dog"}
-      </p>
-      {!shown && (
-        <p className="-mt-2 text-xs text-muted-foreground">
-          Shown in a default font. {g.family} is not installed here, and page
-          fonts are not loaded.
+      {/* The only place that renders the face itself, so the list stays readable. */}
+      <section className="space-y-2">
+        <h4 className="text-xs font-semibold text-muted-foreground">Preview</h4>
+        <p
+          className="rounded-xl border bg-background p-3 text-2xl leading-tight break-words"
+          style={{
+            fontFamily: `${quote(g.family)}, sans-serif`,
+            fontWeight: Number(main) || 400,
+            fontStyle: italic ? "italic" : "normal",
+          }}
+        >
+          {g.sample || "The quick brown fox jumps over the lazy dog"}
         </p>
-      )}
+        {!shown && (
+          <p className="text-xs text-muted-foreground">
+            Shown in a default font. {g.family} is not installed here, and page
+            fonts are not loaded.
+          </p>
+        )}
+      </section>
 
       <div className="flex items-center gap-3">
         <Progress
