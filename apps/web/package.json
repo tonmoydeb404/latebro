@@ -33,6 +33,7 @@
     "nitro": "3.0.261211-rc",
     "papaparse": "^5.7.2",
     "react": "^19.2.8",
+    "react-data-grid": "7.0.0-beta.64",
     "react-dom": "^19.2.8",
     "react-konva": "^19.3.2",
     "shell-quote": "^1.12.0",

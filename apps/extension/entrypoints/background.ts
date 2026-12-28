@@ -38,8 +38,8 @@ const createMenus = () => {
 export default defineBackground(() => {
   createMenus()
 
-  // The lifecycle pages (welcome, what's new, uninstall goodbye) all live on
-  // the website, so they are designed and hosted in one place. This URL only
+  // The lifecycle pages (welcome, uninstall goodbye) all live on the
+  // website, so they are designed and hosted in one place. This URL only
   // sticks for the session, so (re)set it on every worker start.
   browser.runtime
     .setUninstallURL(`${SITE_URL.replace(/\/$/, "")}/uninstall`)
@@ -59,17 +59,11 @@ export default defineBackground(() => {
 
   browser.runtime.onInstalled.addListener((details) => {
     console.log(`${brand.appName} ${details.reason}`, details)
-    // A fresh install gets the welcome page; an update opens the changelog,
-    // whose first entry is always the newest. Like the uninstall goodbye,
-    // both live on the website so every lifecycle page is designed and
-    // hosted in one place. The browser only allows opening a tab from this
-    // event, so keep it to one page.
-    const page =
-      details.reason === "install"
-        ? "/welcome"
-        : details.reason === "update"
-          ? "/changelog"
-          : undefined
+    // A fresh install gets the welcome page, hosted on the website so every
+    // lifecycle page is designed in one place. Updates stay silent: the
+    // changelog lives at /changelog for whoever wants it. The browser only
+    // allows opening a tab from this event, so keep it to one page.
+    const page = details.reason === "install" ? "/welcome" : undefined
     if (page) {
       browser.tabs
         .create({ url: `${SITE_URL.replace(/\/$/, "")}${page}` })

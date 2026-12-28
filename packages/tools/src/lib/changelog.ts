@@ -2,8 +2,8 @@ import raw from "../../../../CHANGELOG.md?raw"
 
 /**
  * The repo's CHANGELOG.md is the single source for "what's new": the website
- * renders it at /changelog and the extension's update page shows the entry
- * for the current version. It parses the file's simple shape:
+ * renders it at /changelog (the extension no longer opens a page on update).
+ * It parses the file's simple shape:
  *
  *   ## [1.2.3] - 2026-12-20
  *   ### Added

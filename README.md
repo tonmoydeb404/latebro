@@ -18,7 +18,7 @@
 
 A focused set of tools, each available in the extension popup and as a full page on the website. Everything runs locally; nothing is uploaded.
 
-- **Data:** CSV Viewer, Excel Viewer, CSV Cleaner & Merger
+- **Data:** CSV Editor, Excel Viewer
 - **Formatters:** JSON, YAML, XML, SQL, Diff Checker (with JSON/YAML/XML conversion)
 - **Encoding & security:** Base64, URL, Hash, HMAC/Webhook signatures, UUID/ULID/NanoID, JWT Decoder, Password Generator
 - **Dev utilities:** Timestamp Converter, Regex Tester, cURL Converter, Fake Data Generator (faker + libphonenumber)
@@ -38,7 +38,7 @@ A pnpm + [Turborepo](https://turborepo.dev) monorepo (see [AGENTS.md](./AGENTS.m
 | `packages/ui`                | `@workspace/ui`                | Tailwind v4 theme + shadcn/ui components                 |
 | `packages/eslint-config`, `packages/typescript-config` | `@workspace/*` | Shared configs                          |
 | `brand.json`                 | —                              | Single source of truth for name, copy and version        |
-| `CHANGELOG.md`               | —                              | What changed per version; rendered at `/changelog` and shown by the extension after updates |
+| `CHANGELOG.md`               | —                              | What changed per version; rendered at `/changelog` |
 
 ## 🚀 Development
 

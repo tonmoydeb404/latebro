@@ -28,7 +28,7 @@ Latebro = a focused set of browser-only utility tools, shipped as a WXT extensio
 
 | Path | Package | Role |
 | --- | --- | --- |
-| `apps/extension` | `@workspace/extension` | WXT MV3 extension (Chrome + Firefox). Popup shell in `entrypoints/popup/` (`app`, `header`, `list`, `tool`). It bundles no full-tab pages: install, update and uninstall all land on website pages (`/welcome`, `/changelog`, `/uninstall`). |
+| `apps/extension` | `@workspace/extension` | WXT MV3 extension (Chrome + Firefox). Popup shell in `entrypoints/popup/` (`app`, `header`, `list`, `tool`). It bundles no full-tab pages: install and uninstall land on website pages (`/welcome`, `/uninstall`); updates stay silent. |
 | `apps/web` | `@workspace/web` | TanStack Start site. Routes: `/`, `/tools/$key`, static pages (`/welcome`, `/changelog`, `/privacy`, `/terms`, `/uninstall`), `/sitemap.xml`, `/robots.txt`. |
 | `packages/tools` | `@workspace/tools` | **All tools**, their pure logic (`lib/`), UI parts (`components/`), the registry (`db/tools.ts`) and the lazy component map (`tools/index.ts`). Source-only. |
 | `packages/ui` | `@workspace/ui` | Tailwind theme (`globals.css`) + shadcn/ui components. Source-only. |

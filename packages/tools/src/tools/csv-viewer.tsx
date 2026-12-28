@@ -22,7 +22,7 @@ export const CSVViewer = ({ mode = "popup" }: TToolProps) => {
     return (
       <FullViewLauncher
         toolKey="csv-viewer"
-        text="The CSV viewer needs a full page to show your table."
+        text="The CSV editor needs a full page to show your table."
       />
     );
   }

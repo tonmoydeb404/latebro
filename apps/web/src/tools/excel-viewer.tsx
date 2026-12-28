@@ -134,11 +134,17 @@ export const ExcelViewerTool = (_props: TToolProps) => {
   const [error, setError] = useState("")
   const [hasHeader, setHasHeader] = usePersisted("latebro:excel-viewer:header", true)
   const [fill, setFill] = usePersisted("latebro:excel-viewer:fill-merges", true)
+  // Edits made in the grid, kept per sheet so switching tabs preserves them.
+  const [edits, setEdits] = useState<Record<string, Matrix>>({})
   const ids = useRef(0)
 
-  const matrix = useMemo(
+  const derived = useMemo(
     () => (book ? sheetMatrix(book.wb.Sheets[active], fill) : []),
     [book, active, fill]
+  )
+  const matrix = useMemo(
+    () => (book && edits[active] ? edits[active] : derived),
+    [book, active, edits, derived]
   )
 
   const load = (read: () => Promise<XLSX.WorkBook> | XLSX.WorkBook, name: string, size: number) => {
@@ -151,6 +157,7 @@ export const ExcelViewerTool = (_props: TToolProps) => {
         if (!wb.SheetNames.length) throw new Error("the workbook has no sheets")
         setBook({ id: ++ids.current, name, size, wb })
         setActive(wb.SheetNames[0])
+        setEdits({})
       } catch (e) {
         setError(readError(e, name))
       } finally {
@@ -220,6 +227,9 @@ export const ExcelViewerTool = (_props: TToolProps) => {
           fileName={`${book.name} / ${active}`}
           toolKey="excel-viewer"
           columnName={columnLetter}
+          onMatrixChange={(next) =>
+            setEdits((e) => ({ ...e, [active]: next }))
+          }
           headerExtra={
             <>
               <Button variant="ghost" size="sm" onClick={picker.open}>
@@ -258,7 +268,14 @@ export const ExcelViewerTool = (_props: TToolProps) => {
           toolbarExtra={
             merges > 0 ? (
               <div className="flex items-center gap-2">
-                <Switch id="excel-fill" checked={fill} onCheckedChange={setFill} />
+                <Switch
+                id="excel-fill"
+                checked={fill}
+                onCheckedChange={(v) => {
+                  setFill(v)
+                  setEdits({})
+                }}
+              />
                 <Label htmlFor="excel-fill" className="text-sm">
                   Repeat grouped cells
                 </Label>
