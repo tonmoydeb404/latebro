@@ -14,6 +14,8 @@ import {
   type CountryCode,
 } from "libphonenumber-js/max"
 
+import { operatorOf, operatorsFor } from "./phone-operators"
+
 export type PhoneTypeKey =
   | "any"
   | "mobile"
@@ -277,13 +279,23 @@ function samplerFor(country: CountryCode, key: PhoneTypeKey): Sampler | null {
 /** One valid E.164 number of the given type, or null if none could be built. */
 function tryOne(
   country: CountryCode,
-  key: Exclude<PhoneTypeKey, "any">
+  key: Exclude<PhoneTypeKey, "any">,
+  prefixes?: string[]
 ): string | null {
   const sample = samplerFor(country, key)
   if (!sample) return null
   const { callingCode } = metaFor(country)
   for (let attempt = 0; attempt < 300; attempt++) {
-    const national = sample()
+    let national = sample()
+    if (prefixes?.length) {
+      // Keep the sampled length, swap the leading digits for the operator's.
+      const prefix = prefixes[rnd(0, prefixes.length - 1)]
+      if (national.length <= prefix.length) continue
+      let rest = ""
+      for (let k = prefix.length; k < national.length; k++)
+        rest += DIGITS[rnd(0, 9)]
+      national = prefix + rest
+    }
     const parsed = parsePhoneNumberFromString(`+${callingCode}${national}`)
     if (!parsed || !parsed.isValid()) continue
     if (parsed.country && parsed.country !== country) continue
@@ -365,6 +377,8 @@ export type PhoneRow = {
   countryName: string
   dial: string
   type: string
+  /** Mobile operator, for countries with operator data. */
+  operator: string
   valid: boolean
 }
 
@@ -384,6 +398,10 @@ export function describe(
     countryName: names.of(country) ?? country,
     dial: getCountryCallingCode(country),
     type: type ? (LIBPHONE_TYPE_LABELS[type] ?? type) : "Unknown",
+    operator:
+      parsed && (type === "MOBILE" || type === "FIXED_LINE_OR_MOBILE")
+        ? (operatorOf(country, parsed.nationalNumber)?.name ?? "")
+        : "",
     valid: !!parsed?.isValid(),
   }
 }
@@ -395,16 +413,23 @@ export function generateNumbers(
   country: CountryCode,
   type: PhoneTypeKey,
   count: number,
-  unique: boolean
+  unique: boolean,
+  operatorId = "any"
 ): GenerateResult {
-  const kinds = type === "any" ? availableTypes(country) : [type]
+  const operator = operatorsFor(country).find((o) => o.id === operatorId)
+  // An operator only makes sense for mobile numbers.
+  const kinds: Exclude<PhoneTypeKey, "any">[] = operator
+    ? ["mobile"]
+    : type === "any"
+      ? availableTypes(country)
+      : [type]
   const out: string[] = []
   const seen = new Set<string>()
   if (!kinds.length) return { numbers: out, shortfall: count > 0 }
   let misses = 0
   while (out.length < count && misses < 200) {
     const kind = kinds[rnd(0, kinds.length - 1)]
-    const n = tryOne(country, kind)
+    const n = tryOne(country, kind, operator?.prefixes)
     if (!n || (unique && seen.has(n))) {
       misses++
       continue
