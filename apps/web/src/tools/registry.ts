@@ -22,6 +22,10 @@ import { lazy, type ComponentType } from "react"
  */
 
 const overrides: Record<string, Partial<TTool>> = {
+  "csv-viewer": {
+    name: "CSV Editor",
+    description: "Open, edit and export CSV files in a full-page table",
+  },
   "json-formatter": {
     name: "JSON Editor",
     description:

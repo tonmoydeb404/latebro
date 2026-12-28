@@ -71,8 +71,8 @@ export const tools: TTool[] = [
   },
   {
     key: "csv-viewer",
-    name: "CSV Viewer",
-    description: "Open and explore CSV files in a full-page table",
+    name: "CSV Editor",
+    description: "Open, edit and export CSV files in a full-page table",
     category: "Data",
     icon: Table,
     color: "#6366f1",

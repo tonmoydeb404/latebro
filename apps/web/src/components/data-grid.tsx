@@ -1,5 +1,6 @@
-import { useVirtualizer } from "@tanstack/react-virtual"
-import { Badge } from "@workspace/ui/components/badge"
+import {
+  Badge,
+} from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -16,7 +17,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
-import { Input } from "@workspace/ui/components/input"
 import {
   InputGroup,
   InputGroupAddon,
@@ -47,29 +47,49 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 import {
-  ArrowDown,
-  ArrowUp,
-  ChevronsUpDown,
   Copy,
   Download,
   FileX2,
   ListFilter,
   PanelRight,
+  Plus,
+  Redo2,
   Search,
+  Undo2,
   X,
 } from "lucide-react"
 import Papa from "papaparse"
 import {
-  memo,
+  DataGrid,
+  renderSortIcon,
+  renderSortPriority,
+} from "react-data-grid"
+import type {
+  CellCopyArgs,
+  CellPasteArgs,
+  Column,
+  FillEvent,
+  PositionChangeArgs,
+  RenderCellContentProps,
+  RenderEditCellContentProps,
+  RenderHeaderCellContentProps,
+  SortColumn,
+} from "react-data-grid"
+import {
   useCallback,
   useDeferredValue,
+  useEffect,
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
+  type ClipboardEvent,
   type ReactNode,
+  type RefObject,
 } from "react"
 import { toast } from "sonner"
+
+import "react-data-grid/lib/styles.css"
+import "./data-grid.css"
 
 import { HeaderActions } from "~/components/header-actions"
 import { downloadText } from "~/lib/download"
@@ -101,6 +121,10 @@ const fmt = (n: number) => n.toLocaleString("en-US")
 export const baseName = (name: string) => name.replace(/\.[^.]+$/, "") || name
 
 const cellAt = (row: string[], c: number) => row[c] ?? ""
+
+/** Pad a row with empty cells so it is exactly `width` wide. */
+const padRow = (row: string[], width: number) =>
+  row.length >= width ? row : row.concat(Array<string>(width - row.length).fill(""))
 
 /** Longest row, so ragged CSV files still get a column for every value. */
 export const columnCountOf = (matrix: Matrix) => {
@@ -322,337 +346,358 @@ const prettyValue = (v: string) => {
 }
 
 /* ------------------------------------------------------------------ */
-/* The virtualized grid                                                */
+/* The editable grid (react-data-grid)                                 */
 /* ------------------------------------------------------------------ */
 
-const ROW_H = 28
-const HEAD_H = 32
-const FILTER_H = 32
-const MIN_COL = 56
+/** A grid row: stable `id` = its index in the current data rows. */
+type GridRow = { id: number; cells: string[] }
 
-type GridProps = {
-  columns: string[]
-  rows: Matrix
-  order: number[]
-  widths: number[]
-  onResize: (col: number, width: number | null) => void
-  sort: Sort
-  onSort: (col: number) => void
-  filters: Record<number, string>
-  onFilter: (col: number, value: string) => void
-  showFilters: boolean
-  selected: Selection
-  onSelect: (s: Selection) => void
-  numeric: boolean[]
-  dimmed?: boolean
+/** Excel-style TSV from the clipboard; quoted multiline cells included. */
+const parseTsv = (text: string): string[][] => {
+  const res = Papa.parse<string[]>(text.trim(), { delimiter: "\t" })
+  return res.data
 }
 
-type RowProps = {
-  index: number
-  top: number
-  src: number
-  row: string[]
-  widths: number[]
-  numW: number
-  total: number
-  numeric: boolean[]
-  selCol: number | null
-  onSelect: (s: Selection) => void
-}
+const MENU_ITEM =
+  "ed-menu-item text-left disabled:cursor-default disabled:opacity-50"
 
-const GridRow = memo(function GridRow({
-  index,
-  top,
-  src,
+/**
+ * Text editor for `{ id, cells[] }` rows. RDG's built-in renderTextEditor
+ * reads `row[column.key]`, which does not exist on array-cell rows, so the
+ * editor would always open (and commit) on a ghost key.
+ */
+function CellsTextEditor({
   row,
-  widths,
-  numW,
-  total,
+  column,
   numeric,
-  selCol,
-  onSelect,
-}: RowProps) {
-  const isSel = selCol !== null
+  onRowChange,
+  onClose,
+}: RenderEditCellContentProps<GridRow> & { numeric?: boolean }) {
+  const ref = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    ref.current?.focus()
+    ref.current?.select()
+  }, [])
+  const key = Number(column.key)
+  return (
+    <input
+      ref={ref}
+      className="ed-cell-editor"
+      aria-label={typeof column.name === "string" ? column.name : undefined}
+      value={row.cells[key] ?? ""}
+      style={numeric ? { textAlign: "right" } : undefined}
+      onChange={(e) =>
+        onRowChange({
+          ...row,
+          cells: padRow(row.cells, key + 1).map((v, i) => (i === key ? e.target.value : v)),
+        })
+      }
+      onBlur={() => onClose(true, false)}
+    />
+  )
+}
+
+/** Column header: editable name (or plain name) over the filter input. */
+function HeaderCell({
+  col,
+  name,
+  hasHeader,
+  filterValue,
+  sortDirection,
+  priority,
+  cbs,
+}: {
+  col: number
+  name: string
+  hasHeader: boolean
+  filterValue: string | undefined
+  sortDirection: RenderHeaderCellContentProps<GridRow>["sortDirection"]
+  priority: RenderHeaderCellContentProps<GridRow>["priority"]
+  cbs: RefObject<{
+    onRenameHeader: (col: number, value: string) => void
+    onFilter: (col: number, value: string) => void
+    onColMenu: (x: number, y: number, col: number) => void
+  }>
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const close = () => {
+    if (draft !== null && draft !== name) cbs.current?.onRenameHeader(col, draft)
+    setDraft(null)
+  }
   return (
     <div
-      role="row"
-      aria-rowindex={index + 2}
-      aria-selected={isSel}
-      className={cn(
-        "group absolute left-0 flex border-b border-border/60 text-sm",
-        isSel ? "bg-primary/10" : "hover:bg-muted/60"
-      )}
-      style={{
-        top: 0,
-        height: ROW_H,
-        width: total,
-        transform: `translateY(${top}px)`,
+      className="ed-head"
+      onContextMenu={(e) => {
+        e.preventDefault()
+        cbs.current?.onColMenu(e.clientX, e.clientY, col)
       }}
     >
-      <div
-        className={cn(
-          "sticky left-0 z-10 flex shrink-0 items-center justify-end border-r px-2 text-xs text-muted-foreground tabular-nums",
-          isSel ? "bg-accent" : "bg-muted group-hover:bg-accent"
+      <div className="ed-head-name">
+        {hasHeader ? (
+          <input
+            className="ed-head-input"
+            value={draft ?? name}
+            aria-label={`Rename ${name}`}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={close}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              e.stopPropagation()
+              if (e.key === "Enter") e.currentTarget.blur()
+              if (e.key === "Escape") setDraft(null)
+            }}
+          />
+        ) : (
+          <span className="min-w-0 flex-1 truncate px-1" title={name}>
+            {name}
+          </span>
         )}
-        style={{ width: numW }}
-      >
-        {src + 1}
+        {renderSortIcon({ sortDirection })}
+        {renderSortPriority({ priority })}
       </div>
-      {widths.map((w, c) => (
-        <div
-          key={c}
-          role="gridcell"
-          aria-selected={selCol === c}
-          onClick={() => onSelect({ row: index, col: c })}
-          className={cn(
-            "flex shrink-0 cursor-default items-center border-r border-border/40 px-2",
-            numeric[c] && "justify-end tabular-nums",
-            selCol === c && "bg-primary/15 ring-2 ring-primary ring-inset"
-          )}
-          style={{ width: w }}
-        >
-          <span className="truncate">{cellAt(row, c)}</span>
-        </div>
-      ))}
+      {filterValue !== undefined && (
+        <input
+          className="ed-head-filter rounded-none outline-none"
+          value={filterValue}
+          aria-label={`Filter ${name}`}
+          placeholder="Filter"
+          onChange={(e) => cbs.current?.onFilter(col, e.target.value)}
+          onPointerDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        />
+      )}
     </div>
   )
-})
+}
 
-export function DataGrid({
+type EditGridProps = {
+  fileName: string
+  /** Display names of the data columns (row-number column excluded). */
+  columns: string[]
+  /** View rows: filtered and sorted, `id` = index into the data rows. */
+  rows: GridRow[]
+  colCount: number
+  /** Initial widths per data column. */
+  widths: number[]
+  numeric: boolean[]
+  sortColumns: readonly SortColumn[]
+  onSortColumnsChange: (cols: SortColumn[]) => void
+  showFilters: boolean
+  filters: Record<number, string>
+  onFilter: (col: number, value: string) => void
+  hasHeader: boolean
+  onSelect: (s: Selection) => void
+  dimmed?: boolean
+  /** Commit cell edits and fills (view rows with replaced entries). */
+  onRowsCommit: (rows: GridRow[]) => void
+  /** Spread a pasted TSV block from the active cell over the view. */
+  onPasteSpread: (anchorId: number, anchorCol: number, tsv: string[][]) => void
+  /** Clear one cell (Delete/Backspace on an active cell). */
+  onClearCell: (rowId: number, col: number) => void
+  onRenameHeader: (col: number, value: string) => void
+  onColMenu: (x: number, y: number, col: number) => void
+  onRowMenu: (x: number, y: number, rowId: number) => void
+}
+
+function EditGrid({
+  fileName,
   columns,
   rows,
-  order,
+  colCount,
   widths,
-  onResize,
-  sort,
-  onSort,
+  numeric,
+  sortColumns,
+  onSortColumnsChange,
+  showFilters,
   filters,
   onFilter,
-  showFilters,
-  selected,
+  hasHeader,
   onSelect,
-  numeric,
   dimmed,
-}: GridProps) {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const headH = HEAD_H + (showFilters ? FILTER_H : 0)
-  const numW = Math.max(48, String(rows.length).length * 8 + 24)
-  const total = numW + widths.reduce((a, b) => a + b, 0)
+  onRowsCommit,
+  onPasteSpread,
+  onClearCell,
+  onRenameHeader,
+  onColMenu,
+  onRowMenu,
+}: EditGridProps) {
+  // Latest callbacks for the memoized column definitions.
+  const cbs = useRef({ onRenameHeader, onFilter, onColMenu })
+  useEffect(() => {
+    cbs.current = { onRenameHeader, onFilter, onColMenu }
+  })
+  // Paste context stashed in onCellPaste, applied in onRowsChange: RDG only
+  // re-delivers the active row, but the TSV may span many rows and columns.
+  const paste = useRef<{
+    tsv: string[][]
+    anchorId: number
+    anchorCol: number
+  } | null>(null)
 
-  const virt = useVirtualizer({
-    count: order.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_H,
-    overscan: 14,
-    scrollMargin: headH,
-    scrollPaddingStart: headH,
+  const numW = Math.max(48, String(rows.length).length * 8 + 24)
+
+  /** Data-column index of a calculated column, or -1 for the number column. */
+  const dataCol = (column: { key: string }) => {
+    const c = Number(column.key)
+    return Number.isNaN(c) || column.key === "#" ? -1 : c
+  }
+
+  const track = useCallback(
+    (args: { rowIdx: number; column?: { key: string } | undefined }) => {
+      const c = args.column ? dataCol(args.column) : -1
+      onSelect(args.column && c >= 0 ? { row: args.rowIdx, col: c } : null)
+    },
+    [onSelect]
+  )
+
+  const gridColumns = useMemo<Column<GridRow>[]>(() => {
+    const numberColumn: Column<GridRow> = {
+      key: "#",
+      name: "#",
+      frozen: "start",
+      width: numW,
+      resizable: false,
+      sortable: false,
+      renderCell: ({ row }) => (
+        <div className="flex h-full items-center justify-end bg-muted/60 px-2 text-xs text-muted-foreground tabular-nums">
+          {row.id + 1}
+        </div>
+      ),
+      renderHeaderCell: () => (
+        <div className="flex h-full items-center justify-end px-2 text-xs text-muted-foreground">
+          {showFilters ? <ListFilter className="size-3.5" /> : "#"}
+        </div>
+      ),
+    }
+
+    const data = columns.map((name, c) => {
+      const column: Column<GridRow> = {
+        key: String(c),
+        name,
+        width: widths[c],
+        renderEditCell: (props) => (
+          <CellsTextEditor {...props} numeric={numeric[c]} />
+        ),
+        renderCell: ({ row, column }: RenderCellContentProps<GridRow>) => {
+          const value = row.cells[Number(column.key)] ?? ""
+          return (
+            <div
+              className={cn(
+                "h-full w-full truncate",
+                numeric[c] && "text-right tabular-nums"
+              )}
+              title={value}
+            >
+              {value.replace(/\n/g, " ⏎ ")}
+            </div>
+          )
+        },
+        renderHeaderCell: (props: RenderHeaderCellContentProps<GridRow>) => (
+          <HeaderCell
+            col={c}
+            name={name}
+            hasHeader={hasHeader}
+            filterValue={showFilters ? filters[c] ?? "" : undefined}
+            sortDirection={props.sortDirection}
+            priority={props.priority}
+            cbs={cbs}
+          />
+        ),
+      }
+      return column
+    })
+    return [numberColumn, ...data]
+  }, [columns, widths, numeric, hasHeader, showFilters, filters, numW, cbs])
+
+  const handleCellCopy = ({ row, column }: CellCopyArgs<GridRow>, event: ClipboardEvent) => {
+    // A text selection inside the cell (partial copy) wins over the whole cell.
+    if (globalThis.getSelection()?.isCollapsed === false) return
+    const value = row.cells[Number(column.key)] ?? ""
+    if (!value) return
+    event.clipboardData.setData("text/plain", value)
+    event.preventDefault()
+  }
+
+  const handleCellPaste = ({ row, column }: CellPasteArgs<GridRow>, event: ClipboardEvent) => {
+    const text = event.clipboardData.getData("text/plain")
+    paste.current = {
+      tsv: text ? parseTsv(text) : [],
+      anchorId: row.id,
+      anchorCol: Number(column.key),
+    }
+    return { ...row }
+  }
+
+  const handleFill = ({ columnKey, sourceRow, targetRow }: FillEvent<GridRow>): GridRow => ({
+    ...targetRow,
+    cells: padRow(targetRow.cells, colCount).map((v, i) =>
+      i === Number(columnKey) ? (sourceRow.cells[Number(columnKey)] ?? "") : v
+    ),
   })
 
-  const ensureCol = (c: number) => {
-    const el = scrollRef.current
-    if (!el) return
-    let left = numW
-    for (let i = 0; i < c; i++) left += widths[i]
-    const right = left + widths[c]
-    if (left - numW < el.scrollLeft) el.scrollLeft = left - numW
-    else if (right > el.scrollLeft + el.clientWidth)
-      el.scrollLeft = right - el.clientWidth
-  }
-
-  const move = (row: number, col: number) => {
-    const r = Math.min(Math.max(row, 0), order.length - 1)
-    const c = Math.min(Math.max(col, 0), widths.length - 1)
-    onSelect({ row: r, col: c })
-    virt.scrollToIndex(r)
-    ensureCol(c)
-  }
-
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!order.length) return
-    const target = e.target as HTMLElement
-    if (target.closest("input")) return
-    const s = selected ?? { row: 0, col: 0 }
-    const page = Math.max(
-      1,
-      Math.floor((scrollRef.current?.clientHeight ?? 400) / ROW_H) - 2
-    )
-    const meta = e.metaKey || e.ctrlKey
-    switch (e.key) {
-      case "ArrowDown":
-        return (e.preventDefault(), move(selected ? s.row + 1 : 0, s.col))
-      case "ArrowUp":
-        return (e.preventDefault(), move(s.row - 1, s.col))
-      case "ArrowRight":
-        return (e.preventDefault(), move(s.row, s.col + 1))
-      case "ArrowLeft":
-        return (e.preventDefault(), move(s.row, s.col - 1))
-      case "PageDown":
-        return (e.preventDefault(), move(s.row + page, s.col))
-      case "PageUp":
-        return (e.preventDefault(), move(s.row - page, s.col))
-      case "Home":
-        return (e.preventDefault(), meta ? move(0, s.col) : move(s.row, 0))
-      case "End":
-        return (
-          e.preventDefault(),
-          meta ? move(order.length - 1, s.col) : move(s.row, widths.length - 1)
-        )
-      case "Escape":
-        return onSelect(null)
-      case "c":
-        if (meta && selected && !window.getSelection()?.toString()) {
-          e.preventDefault()
-          const v = cellAt(rows[order[selected.row]], selected.col)
-          void navigator.clipboard
-            .writeText(v)
-            .then(() => toast.success("Cell copied"))
-        }
+  const handleRowsChange = (nextRows: GridRow[]) => {
+    const pending = paste.current
+    paste.current = null
+    if (pending) {
+      onPasteSpread(pending.anchorId, pending.anchorCol, pending.tsv)
+      return
     }
+    onRowsCommit(nextRows)
   }
 
-  const startResize = (e: React.PointerEvent<HTMLDivElement>, c: number) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const el = e.currentTarget
-    el.setPointerCapture(e.pointerId)
-    const startX = e.clientX
-    const startW = widths[c]
-    const onMove = (ev: PointerEvent) =>
-      onResize(c, Math.max(MIN_COL, Math.round(startW + ev.clientX - startX)))
-    const onUp = () => {
-      el.removeEventListener("pointermove", onMove)
-      el.removeEventListener("pointerup", onUp)
-      el.removeEventListener("pointercancel", onUp)
+  const handleKeyDown = (
+    args: {
+      mode: string
+      row: GridRow
+      column?: { key: string } | undefined
+    },
+    event: { key: string; preventDefault: () => void }
+  ) => {
+    if (args.mode !== "ACTIVE" || !args.column) return
+    const col = dataCol(args.column)
+    if (col < 0) return
+    if (event.key === "Delete" || event.key === "Backspace") {
+      if (args.row.cells[col] === "") return
+      event.preventDefault()
+      onClearCell(args.row.id, col)
     }
-    el.addEventListener("pointermove", onMove)
-    el.addEventListener("pointerup", onUp)
-    el.addEventListener("pointercancel", onUp)
   }
 
   return (
     <div
-      ref={scrollRef}
-      role="grid"
-      tabIndex={0}
-      aria-label="Data table"
-      aria-rowcount={order.length + 1}
-      aria-colcount={widths.length}
-      onKeyDown={onKeyDown}
-      className={cn(
-        "relative size-full overflow-auto bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset",
-        dimmed && "opacity-60 transition-opacity"
-      )}
+      className={cn("relative size-full", dimmed && "opacity-60 transition-opacity")}
     >
-      <div style={{ width: total, minWidth: "100%" }}>
-        <div
-          className="sticky top-0 z-20 border-b bg-muted"
-          style={{ height: headH, width: total }}
-        >
-          <div role="row" className="flex" style={{ height: HEAD_H }}>
-            <div
-              className="sticky left-0 z-30 flex shrink-0 items-center justify-end border-r bg-muted px-2 text-xs text-muted-foreground"
-              style={{ width: numW }}
-            >
-              #
+      <DataGrid<GridRow, unknown, number>
+        className="ed-data-grid size-full"
+        columns={gridColumns}
+        rows={rows}
+        getRowKey={(r) => r.id}
+        rowHeight={28}
+        headerRowHeight={showFilters ? 58 : 34}
+        defaultColumnOptions={{ resizable: true }}
+        sortColumns={sortColumns}
+        onSortColumnsChange={onSortColumnsChange}
+        onRowsChange={handleRowsChange}
+        onFill={handleFill}
+        onCellCopy={handleCellCopy}
+        onCellPaste={handleCellPaste}
+        onCellMouseDown={(args) => track(args)}
+        onActivePositionChange={(args: PositionChangeArgs<GridRow>) => track(args)}
+        onCellContextMenu={(args, event) => {
+          event.preventDefault()
+          onRowMenu(event.clientX, event.clientY, args.row.id)
+        }}
+        onCellKeyDown={handleKeyDown}
+        renderers={{
+          noRowsFallback: (
+            <div className="flex h-24 items-center justify-center text-sm text-muted-foreground">
+              Nothing to show.
             </div>
-            {columns.map((name, c) => {
-              const dir = sort?.col === c ? sort.dir : null
-              return (
-                <div
-                  key={c}
-                  role="columnheader"
-                  aria-sort={
-                    dir === "asc"
-                      ? "ascending"
-                      : dir === "desc"
-                        ? "descending"
-                        : "none"
-                  }
-                  className="relative flex shrink-0 border-r"
-                  style={{ width: widths[c] }}
-                >
-                  <Button
-                    variant="ghost"
-                    onClick={() => onSort(c)}
-                    title={name}
-                    className={cn(
-                      "h-full min-w-0 flex-1 justify-start gap-1 rounded-none px-2 text-sm font-medium",
-                      numeric[c] && "flex-row-reverse"
-                    )}
-                  >
-                    <span className="truncate">{name}</span>
-                    {dir === "asc" ? (
-                      <ArrowUp className="size-3.5 text-primary" />
-                    ) : dir === "desc" ? (
-                      <ArrowDown className="size-3.5 text-primary" />
-                    ) : (
-                      <ChevronsUpDown className="size-3.5 opacity-30" />
-                    )}
-                  </Button>
-                  <div
-                    role="separator"
-                    aria-orientation="vertical"
-                    aria-label={`Resize ${name}`}
-                    onPointerDown={(e) => startResize(e, c)}
-                    onDoubleClick={() => onResize(c, null)}
-                    className="absolute top-0 -right-1 z-10 h-full w-2 cursor-col-resize touch-none after:absolute after:inset-y-1 after:left-1/2 after:w-px after:bg-transparent hover:after:bg-primary"
-                  />
-                </div>
-              )
-            })}
-          </div>
-          {showFilters && (
-            <div
-              role="row"
-              className="flex border-t bg-muted"
-              style={{ height: FILTER_H }}
-            >
-              <div
-                className="sticky left-0 z-30 flex shrink-0 items-center justify-end border-r bg-muted px-2 text-muted-foreground"
-                style={{ width: numW }}
-              >
-                <ListFilter className="size-3.5" />
-              </div>
-              {columns.map((name, c) => (
-                <div
-                  key={c}
-                  className="flex shrink-0 items-center border-r px-1"
-                  style={{ width: widths[c] }}
-                >
-                  <Input
-                    value={filters[c] ?? ""}
-                    onChange={(e) => onFilter(c, e.target.value)}
-                    aria-label={`Filter ${name}`}
-                    placeholder="Filter"
-                    className="h-6 rounded-sm px-1.5 text-xs md:text-xs"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="relative" style={{ height: virt.getTotalSize() }}>
-          {virt.getVirtualItems().map((vr) => {
-            const src = order[vr.index]
-            return (
-              <GridRow
-                key={vr.key}
-                index={vr.index}
-                top={vr.start - headH}
-                src={src}
-                row={rows[src]}
-                widths={widths}
-                numW={numW}
-                total={total}
-                numeric={numeric}
-                selCol={selected?.row === vr.index ? selected.col : null}
-                onSelect={onSelect}
-              />
-            )
-          })}
-        </div>
-      </div>
+          ),
+        }}
+        aria-label={`${fileName} table`}
+      />
     </div>
   )
 }
@@ -731,8 +776,8 @@ function Inspector({
           {tab === "cell" &&
             (!srcRow ? (
               <p className="text-sm text-muted-foreground">
-                Click a cell to read its full value. Arrow keys move around the
-                grid.
+                Click a cell to read its full value. Double-click or press
+                Enter to edit it.
               </p>
             ) : (
               <>
@@ -911,6 +956,10 @@ function Inspector({
 /* Workspace: toolbar + grid + inspector + status bar                  */
 /* ------------------------------------------------------------------ */
 
+const HISTORY_LIMIT = 50
+
+const defaultColumnName = (i: number) => `Column ${i + 1}`
+
 export type GridWorkspaceProps = {
   /** Every row of the source, header row included. */
   matrix: Matrix
@@ -920,6 +969,8 @@ export type GridWorkspaceProps = {
   fileName: string
   /** Storage namespace, e.g. "csv-viewer". */
   toolKey: string
+  /** Notified whenever an edit changes the matrix (exports stay internal). */
+  onMatrixChange?: (matrix: Matrix) => void
   /** Name for a column that has no header text. */
   columnName?: (index: number) => string
   /** Extra controls on the right of the toolbar. */
@@ -937,8 +988,92 @@ export type GridWorkspaceProps = {
 }
 
 export function GridWorkspace(props: GridWorkspaceProps) {
-  // Column names change when the header toggle flips, so start fresh.
-  return <GridWorkspaceInner key={String(props.hasHeader)} {...props} />
+  // The live matrix plus its edit history live here, above the keyed inner
+  // component, so header toggles (which remount the inner state) keep edits.
+  const [live, setLive] = useState<Matrix>(props.matrix)
+  const past = useRef<Matrix[]>([])
+  const future = useRef<Matrix[]>([])
+  const [canUndo, setCanUndo] = useState(false)
+  const [canRedo, setCanRedo] = useState(false)
+  const incoming = useRef(props.matrix)
+
+  // A new matrix from the parent (new file or re-parse) resets local edits.
+  useEffect(() => {
+    if (props.matrix !== incoming.current) {
+      incoming.current = props.matrix
+      setLive(props.matrix)
+      past.current = []
+      future.current = []
+      setCanUndo(false)
+      setCanRedo(false)
+    }
+  }, [props.matrix])
+
+  const apply = (snapshot: Matrix, next: Matrix) => {
+    past.current = [...past.current.slice(-(HISTORY_LIMIT - 1)), snapshot]
+    future.current = []
+    setLive(next)
+    setCanUndo(true)
+    setCanRedo(false)
+    props.onMatrixChange?.(next)
+  }
+  const commit = (next: Matrix) => apply(live, next)
+  const undo = () => {
+    const prev = past.current[past.current.length - 1]
+    if (!prev) return
+    future.current = [live, ...future.current]
+    past.current = past.current.slice(0, -1)
+    setLive(prev)
+    setCanUndo(past.current.length > 0)
+    setCanRedo(true)
+    props.onMatrixChange?.(prev)
+  }
+  const redo = () => {
+    const next = future.current[0]
+    if (!next) return
+    past.current = [...past.current, live]
+    future.current = future.current.slice(1)
+    setLive(next)
+    setCanUndo(true)
+    setCanRedo(future.current.length > 0)
+    props.onMatrixChange?.(next)
+  }
+
+  // Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y, also while a cell editor has focus.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey)) return
+      const key = e.key.toLowerCase()
+      if (key !== "z" && key !== "y") return
+      e.preventDefault()
+      if (key === "y" || e.shiftKey) redo()
+      else undo()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  })
+
+  return (
+    <GridWorkspaceInner
+      key={String(props.hasHeader)}
+      {...props}
+      matrix={live}
+      commit={commit}
+      undo={undo}
+      redo={redo}
+      canUndo={canUndo}
+      canRedo={canRedo}
+    />
+  )
+}
+
+type GridWorkspaceInnerProps = GridWorkspaceProps & {
+  matrix: Matrix
+  commit: (next: Matrix) => void
+  undo: () => void
+  redo: () => void
+  canUndo: boolean
+  canRedo: boolean
 }
 
 function GridWorkspaceInner({
@@ -947,14 +1082,19 @@ function GridWorkspaceInner({
   onHasHeaderChange,
   fileName,
   toolKey,
-  columnName = (i) => `Column ${i + 1}`,
+  commit,
+  undo,
+  redo,
+  canUndo,
+  canRedo,
+  columnName = defaultColumnName,
   toolbarExtra,
   headerExtra,
   exportItems,
   bottomBar,
   statusExtra,
   emptyMessage,
-}: GridWorkspaceProps) {
+}: GridWorkspaceInnerProps) {
   const [inspector, setInspector] = usePersisted(
     `latebro:${toolKey}:inspector`,
     true
@@ -964,7 +1104,11 @@ function GridWorkspaceInner({
   const [filters, setFilters] = useState<Record<number, string>>({})
   const [sort, setSort] = useState<Sort>(null)
   const [selected, setSelected] = useState<Selection>(null)
-  const [overrides, setOverrides] = useState<Record<number, number>>({})
+  const [menu, setMenu] = useState<
+    | { kind: "col"; x: number; y: number; col: number }
+    | { kind: "row"; x: number; y: number; rowId: number }
+    | null
+  >(null)
 
   const colCount = useMemo(() => columnCountOf(matrix), [matrix])
   const columns = useMemo(
@@ -972,10 +1116,8 @@ function GridWorkspaceInner({
       Array.from({ length: colCount }, (_, i) => {
         const h = hasHeader ? matrix[0]?.[i]?.trim() : ""
         return h ? h : columnName(i)
-        // columnName is a stable per-tool function.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
       }),
-    [matrix, hasHeader, colCount]
+    [matrix, hasHeader, colCount, columnName]
   )
   const rows = useMemo(
     () => (hasHeader ? matrix.slice(1) : matrix),
@@ -997,7 +1139,6 @@ function GridWorkspaceInner({
       }),
     [columns, rows]
   )
-  const widths = defaults.map((w, i) => overrides[i] ?? w)
   const numeric = useMemo(
     () => columns.map((_, c) => sampleIsNumeric(rows, c)),
     [columns, rows]
@@ -1011,36 +1152,133 @@ function GridWorkspaceInner({
   )
   const pending = dSearch !== search || dFilters !== filters
 
+  // Filtered + sorted view rows for the grid; ragged rows are padded.
+  const gridRows = useMemo<GridRow[]>(
+    () =>
+      order.map((i) => ({ id: i, cells: padRow(rows[i], colCount) })),
+    [order, rows, colCount]
+  )
+  const sortColumns = useMemo<readonly SortColumn[]>(
+    () =>
+      sort
+        ? [
+            {
+              columnKey: String(sort.col),
+              direction: sort.dir === "asc" ? ("ASC" as const) : ("DESC" as const),
+            },
+          ]
+        : [],
+    [sort]
+  )
+
   const activeFilters = Object.values(filters).filter((v) => v.trim()).length
   const isFiltered = !!search.trim() || activeFilters > 0
 
-  const onSort = useCallback((c: number) => {
+  const onSortColumnsChange = useCallback((cols: SortColumn[]) => {
+    const last = cols[cols.length - 1]
     setSelected(null)
-    setSort((s) =>
-      s?.col !== c
-        ? { col: c, dir: "asc" }
-        : s.dir === "asc"
-          ? { col: c, dir: "desc" }
-          : null
+    setSort(
+      last
+        ? { col: Number(last.columnKey), dir: last.direction === "ASC" ? "asc" : "desc" }
+        : null
     )
   }, [])
   const onFilter = useCallback((c: number, v: string) => {
     setSelected(null)
     setFilters((f) => ({ ...f, [c]: v }))
   }, [])
-  const onResize = useCallback((c: number, w: number | null) => {
-    setOverrides((o) => {
-      const next = { ...o }
-      if (w === null) delete next[c]
-      else next[c] = w
-      return next
-    })
-  }, [])
 
   const clearAll = () => {
     setSearch("")
     setFilters({})
     setSelected(null)
+  }
+
+  /* --- editing ------------------------------------------------------ */
+
+  /** Wrap edited data rows back into the full matrix (header included). */
+  const withRows = (bodyRows: string[][]): Matrix =>
+    hasHeader ? [padRow(matrix[0] ?? [], colCount), ...bodyRows] : bodyRows
+
+  const mergeRowEdits = (view: GridRow[]) => {
+    const byId = new Map(view.map((r) => [r.id, r.cells]))
+    commit(withRows(rows.map((r, i) => byId.get(i) ?? r)))
+  }
+
+  const renameHeader = (col: number, value: string) => {
+    if (!hasHeader) return
+    const head = padRow(matrix[0] ?? [], colCount).slice()
+    head[col] = value
+    commit([head, ...rows])
+  }
+
+  const insertRow = (rowId: number, after = false) => {
+    const at = Math.min(after ? rowId + 1 : rowId, rows.length)
+    const next = rows.slice()
+    next.splice(at, 0, Array<string>(colCount).fill(""))
+    commit(withRows(next))
+  }
+
+  const deleteRow = (rowId: number) => {
+    commit(withRows(rows.filter((_, i) => i !== rowId)))
+    setSelected(null)
+  }
+
+  const insertColumn = (col: number) => {
+    commit(
+      matrix.map((r) => {
+        const cells = padRow(r, colCount).slice()
+        cells.splice(col, 0, "")
+        return cells
+      })
+    )
+  }
+
+  const deleteColumn = (col: number) => {
+    if (colCount <= 1) return
+    commit(
+      matrix.map((r) => padRow(r, colCount).filter((_, i) => i !== col))
+    )
+    setSelected(null)
+  }
+
+  const addRow = () => commit(withRows([...rows, Array<string>(colCount).fill("")]))
+  const addColumn = () =>
+    commit(matrix.map((r) => [...padRow(r, colCount), ""]))
+
+  const clearCell = (rowId: number, col: number) => {
+    if (cellAt(rows[rowId], col) === "") return
+    commit(
+      withRows(
+        rows.map((r, i) =>
+          i === rowId
+            ? padRow(r, colCount).map((v, j) => (j === col ? "" : v))
+            : r
+        )
+      )
+    )
+  }
+
+  /** Paste a TSV block over the view starting at the anchor cell. */
+  const applyPaste = (anchorId: number, anchorCol: number, tsv: string[][]) => {
+    if (!tsv.length) return
+    const viewPos = order.indexOf(anchorId)
+    if (viewPos < 0) return
+    const newWidth = Math.max(
+      colCount,
+      ...tsv.map((r) => anchorCol + r.length)
+    )
+    const next = rows.map((r) => padRow(r, newWidth).slice())
+    const missing = viewPos + tsv.length - next.length
+    for (let i = 0; i < missing; i++) next.push(Array<string>(newWidth).fill(""))
+    for (let i = 0; i < tsv.length; i++) {
+      const target = next[viewPos + i]
+      if (!target) continue
+      tsv[i].forEach((v, j) => {
+        target[anchorCol + j] = v ?? ""
+      })
+    }
+    commit(withRows(next))
   }
 
   /* Exports always reflect the filtered and sorted view. */
@@ -1075,6 +1313,11 @@ function GridWorkspaceInner({
       .then(() => toast.success("Copied. Paste it into a spreadsheet."))
 
   const hasRows = matrix.length > 0 && colCount > 0
+  const editHint = (
+    <span className="hidden 2xl:inline">
+      Double-click or Enter edits · Ctrl+Z undo · right-click for rows/columns
+    </span>
+  )
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -1147,6 +1390,56 @@ function GridWorkspaceInner({
             </InputGroupAddon>
           )}
         </InputGroup>
+        <div className="flex items-center gap-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                onClick={undo}
+                disabled={!canUndo}
+                aria-label="Undo"
+              >
+                <Undo2 />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                onClick={redo}
+                disabled={!canRedo}
+                aria-label="Redo"
+              >
+                <Redo2 />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Redo (Ctrl+Shift+Z)</TooltipContent>
+          </Tooltip>
+        </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={addRow}
+          disabled={!hasRows}
+          title="Add an empty row at the bottom"
+        >
+          <Plus /> Row
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={addColumn}
+          disabled={!hasRows}
+          title="Add an empty column at the right"
+        >
+          <Plus /> Column
+        </Button>
         <Toggle
           size="sm"
           variant="outline"
@@ -1215,21 +1508,27 @@ function GridWorkspaceInner({
               </Empty>
             </div>
           ) : (
-            <DataGrid
+            <EditGrid
+              fileName={fileName}
               columns={columns}
-              rows={rows}
-              order={order}
-              widths={widths}
-              onResize={onResize}
-              sort={sort}
-              onSort={onSort}
+              rows={gridRows}
+              colCount={colCount}
+              widths={defaults}
+              numeric={numeric}
+              sortColumns={sortColumns}
+              onSortColumnsChange={onSortColumnsChange}
+              showFilters={showFilters}
               filters={filters}
               onFilter={onFilter}
-              showFilters={showFilters}
-              selected={selected}
+              hasHeader={hasHeader}
               onSelect={setSelected}
-              numeric={numeric}
               dimmed={pending}
+              onRowsCommit={mergeRowEdits}
+              onPasteSpread={applyPaste}
+              onClearCell={clearCell}
+              onRenameHeader={renameHeader}
+              onColMenu={(x, y, col) => setMenu({ kind: "col", x, y, col })}
+              onRowMenu={(x, y, rowId) => setMenu({ kind: "row", x, y, rowId })}
             />
           )}
         </ResizablePanel>
@@ -1272,8 +1571,81 @@ function GridWorkspaceInner({
             Row {fmt(order[selected.row] + 1)}, {columns[selected.col]}
           </span>
         )}
+        {hasRows && editHint}
         <span className="ml-auto flex items-center gap-4">{statusExtra}</span>
       </footer>
+
+      {menu?.kind === "col" && (
+        <>
+          <div className="fixed inset-0 z-40" onPointerDown={() => setMenu(null)} />
+          <div className="ed-menu" style={{ left: menu.x, top: menu.y }}>
+            <button
+              className={MENU_ITEM}
+              onClick={() => {
+                insertColumn(menu.col)
+                setMenu(null)
+              }}
+            >
+              Insert column left
+            </button>
+            <button
+              className={MENU_ITEM}
+              onClick={() => {
+                insertColumn(menu.col + 1)
+                setMenu(null)
+              }}
+            >
+              Insert column right
+            </button>
+            <button
+              className={MENU_ITEM}
+              data-danger
+              disabled={colCount <= 1}
+              onClick={() => {
+                deleteColumn(menu.col)
+                setMenu(null)
+              }}
+            >
+              Delete column
+            </button>
+          </div>
+        </>
+      )}
+      {menu?.kind === "row" && (
+        <>
+          <div className="fixed inset-0 z-40" onPointerDown={() => setMenu(null)} />
+          <div className="ed-menu" style={{ left: menu.x, top: menu.y }}>
+            <button
+              className={MENU_ITEM}
+              onClick={() => {
+                insertRow(menu.rowId)
+                setMenu(null)
+              }}
+            >
+              Insert row above
+            </button>
+            <button
+              className={MENU_ITEM}
+              onClick={() => {
+                insertRow(menu.rowId, true)
+                setMenu(null)
+              }}
+            >
+              Insert row below
+            </button>
+            <button
+              className={MENU_ITEM}
+              data-danger
+              onClick={() => {
+                deleteRow(menu.rowId)
+                setMenu(null)
+              }}
+            >
+              Delete row
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }

@@ -211,7 +211,7 @@ export const CsvViewerTool = (_props: TToolProps) => {
       {!doc ? (
         <DataEmpty
           title="Drop a CSV file here"
-          description="Open a CSV, TSV or delimited text file and explore it as a fast, sortable table. Handles 100,000+ rows."
+          description="Open a CSV, TSV or delimited text file, edit it like a spreadsheet and export it back. Handles 100,000+ rows."
           formats="Reads .csv, .tsv and .txt."
           busy={busy}
           error={error}

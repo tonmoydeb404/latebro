@@ -1,0 +1,131 @@
+/*
+ * Map react-data-grid onto the app theme tokens. Every color var is replaced
+ * with a plain token reference, so the grid flips with the `.dark` class and
+ * never falls back to RDG's `light-dark()` defaults.
+ */
+.ed-data-grid {
+  --rdg-selection-color: var(--ring);
+  --rdg-color: var(--foreground);
+  --rdg-background-color: var(--background);
+  --rdg-header-background-color: var(--muted);
+  --rdg-header-draggable-background-color: var(--accent);
+  --rdg-row-hover-background-color: var(--accent);
+  --rdg-row-selected-background-color: color-mix(
+    in oklab,
+    var(--primary) 12%,
+    var(--background)
+  );
+  --rdg-row-selected-hover-background-color: color-mix(
+    in oklab,
+    var(--primary) 18%,
+    var(--background)
+  );
+  --rdg-border-color: var(--border);
+  --rdg-checkbox-focus-color: var(--ring);
+  --rdg-font-size: 13px;
+}
+
+/* The grid fills the workspace panel and keeps a hairline border. */
+.ed-data-grid.rdg {
+  border: 0;
+}
+
+/* Inline cell editor (mirrors RDG's built-in text editor styling). */
+.ed-cell-editor {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  padding-block: 0;
+  padding-inline: 6px;
+  border: 2px solid var(--ring);
+  vertical-align: top;
+  color: var(--rdg-color);
+  background-color: var(--rdg-background-color);
+  font-family: inherit;
+  font-size: var(--rdg-font-size);
+}
+.ed-cell-editor:focus {
+  outline: none;
+}
+.ed-cell-editor::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+/* Column header: name (editable) over the filter input. */
+.ed-head {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.ed-head-name {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+}
+.ed-head-input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  outline: none;
+}
+.ed-head-input:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.ed-head-filter {
+  height: 24px;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 6px;
+  font-size: 12px;
+}
+.ed-head-filter:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Context menus for row and column actions. */
+.ed-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 11rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  padding: 4px;
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+.ed-menu-item {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  border-radius: calc(var(--radius-sm) - 2px);
+  padding: 5px 8px;
+  text-align: left;
+  font-size: 13px;
+}
+.ed-menu-item:hover {
+  background: var(--accent);
+}
+.ed-menu-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ed-menu-item[data-danger] {
+  color: var(--destructive);
+}
