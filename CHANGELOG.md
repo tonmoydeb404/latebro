@@ -4,6 +4,24 @@ All notable changes to Latebro, newest first. Versions match the released
 extension version (`brand.json`); the website renders this file at `/changelog`
 and the extension shows the newest entry after every update.
 
+## [1.2.0] - 2026-12-28
+
+### Changed
+- Extension: updating no longer opens the "What's new" page. Fresh installs
+  still open `/welcome`, and the changelog remains at `/changelog`.
+- CSV Editor (was CSV Viewer): files now open in an editable grid — click or
+  type into any cell, Enter/Tab commit and move, Delete clears a cell. Copy
+  and paste work with Excel and Sheets (pasting a range spreads over the
+  grid), a cell's corner drags to fill, and headers are renameable. Rows and
+  columns can be added from the toolbar and inserted or deleted from the
+  right-click menu, with undo/redo (Ctrl+Z / Ctrl+Shift+Z) across all of it.
+  Sorting, search, column filters and the details panel all keep working.
+- Excel Viewer: sheets use the same editable grid, and edits are kept per
+  sheet while switching tabs, so exports include them.
+- Font Inspector: the family list and every label render in the app's own
+  font (an unavailable font could make names unreadable); each family's
+  details now show the face in a labelled Preview section instead.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added

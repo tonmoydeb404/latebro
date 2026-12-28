@@ -15,7 +15,7 @@ Paste-ready answers for the store dashboards. Source of truth for facts:
 **Short description** (132 chars, from manifest):
 
 ```text
-A powerful set of utility tools in your browser - formatters, encoders, generators, CSV and Excel viewers and more.
+A powerful set of utility tools in your browser - formatters, encoders, generators, a CSV editor and Excel viewer and more.
 ```
 
 **Detailed description** (limit 10,000 chars):
@@ -42,7 +42,7 @@ ON THE WEBSITE (opens full-size)
 - Token Reader: decode a JWT and read its claims
 - cURL Converter: turn a cURL command into fetch, axios and more
 - Diff Checker: see what changed between two texts
-- CSV Viewer and Excel Viewer: open files as a table, no upload
+- CSV Editor and Excel Viewer: open files as an editable table, no upload
 - Fake Data Generator and Phone Number Generator: sample data
 - Rate & Profit Calculator: freelance rate, margin and markup
 - Invoice & Quote Generator: invoices and quotes as PDF, no signup
@@ -148,7 +148,7 @@ is collected, so the policy mainly documents local storage).
 **Summary** (163/250 chars):
 
 ```text
-Free tools that run in your browser: formatters, decoders, generators, CSV and Excel viewers. Nothing you paste or open is uploaded. No account, no ads, open source.
+Free tools that run in your browser: formatters, decoders, generators, a CSV editor and Excel viewer. Nothing you paste or open is uploaded. No account, no ads, open source.
 ```
 
 **Description**: reuse the Chrome detailed description above (AMO allows
