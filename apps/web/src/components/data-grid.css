@@ -28,6 +28,9 @@
 /* The grid fills the workspace panel and keeps a hairline border. */
 .ed-data-grid.rdg {
   border: 0;
+  /* RDG's own `block-size: 350px` sits in a CSS layer that outranks Tailwind's
+     utilities, so `size-full` alone leaves the grid at 350px. Unlayered wins. */
+  block-size: 100%;
 }
 
 /* Inline cell editor (mirrors RDG's built-in text editor styling). */

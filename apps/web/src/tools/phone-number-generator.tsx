@@ -48,11 +48,14 @@ import {
   type PhoneRow,
   type PhoneTypeKey,
 } from "~/lib/phone-gen"
+import { operatorsFor } from "~/lib/phone-operators"
 import { usePersisted } from "~/lib/use-persisted"
 
 type Settings = {
   country: CountryCode
   type: PhoneTypeKey
+  /** Mobile operator id, or 'any'. */
+  operator: string
   format: PhoneFormat
   count: number
   unique: boolean
@@ -62,6 +65,7 @@ type Settings = {
 const DEFAULTS: Settings = {
   country: "US",
   type: "mobile",
+  operator: "any",
   format: "international",
   count: 20,
   unique: true,
@@ -88,14 +92,20 @@ function normalize(s: Settings): Settings {
       ? s.type
       : (types[0] ?? "any")
   const count = Math.min(Math.max(Math.floor(s.count) || 1, 1), MAX_COUNT)
-  const eff = { ...s, type, count }
+  const operator =
+    type === "mobile" &&
+    operatorsFor(s.country).some((o) => o.id === s.operator)
+      ? s.operator
+      : "any"
+  const eff = { ...s, type, count, operator }
   return { ...eff, fictional: s.fictional && fictionalAllowed(eff) }
 }
 
 function fictionalAllowed(s: Settings) {
   return (
     FICTIONAL_COUNTRIES.includes(s.country) &&
-    ["any", "mobile", "fixed_line", "fixed_line_or_mobile"].includes(s.type)
+    ["any", "mobile", "fixed_line", "fixed_line_or_mobile"].includes(s.type) &&
+    s.operator === "any"
   )
 }
 
@@ -123,7 +133,7 @@ function generate(s: Settings, lib: Fictional | null): Output {
     }
     shortfall = numbers.length < s.count
   } else {
-    const r = generateNumbers(s.country, s.type, s.count, s.unique)
+    const r = generateNumbers(s.country, s.type, s.count, s.unique, s.operator)
     numbers = r.numbers
     shortfall = r.shortfall
   }
@@ -160,6 +170,7 @@ export function PhoneNumberTool() {
   const eff = normalize(s)
   const { type, count } = eff
   const types = availableTypes(s.country)
+  const operators = operatorsFor(s.country)
   const canFictional = fictionalAllowed(eff)
   const fictional = eff.fictional
 
@@ -223,9 +234,17 @@ export function PhoneNumberTool() {
     if (kind === "txt")
       downloadText("phone-numbers.txt", rows.map((r) => r.display).join("\n"))
     else if (kind === "csv") {
-      const head = "number,e164,country,calling_code,type,valid"
+      const head = "number,e164,country,calling_code,type,operator,valid"
       const body = rows.map((r) =>
-        [r.display, r.e164, r.country, `+${r.dial}`, r.type, r.valid]
+        [
+          r.display,
+          r.e164,
+          r.country,
+          `+${r.dial}`,
+          r.type,
+          r.operator,
+          r.valid,
+        ]
           .map(csvCell)
           .join(",")
       )
@@ -240,6 +259,7 @@ export function PhoneNumberTool() {
             country: r.country,
             callingCode: `+${r.dial}`,
             type: r.type,
+            operator: r.operator || null,
             valid: r.valid,
           })),
           null,
@@ -324,6 +344,34 @@ export function PhoneNumberTool() {
             Only types this country actually has are listed.
           </p>
         </div>
+
+        {operators.length > 0 && (
+          <div className="space-y-1.5">
+            <Label htmlFor="pn-operator">SIM / operator</Label>
+            <Select
+              value={eff.operator}
+              disabled={type !== "mobile"}
+              onValueChange={(v) => update({ operator: v })}
+            >
+              <SelectTrigger id="pn-operator" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Any operator</SelectItem>
+                {operators.map((o) => (
+                  <SelectItem key={o.id} value={o.id}>
+                    {o.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              {type === "mobile"
+                ? "Numbers start with that operator's prefix. Ported numbers may have moved networks."
+                : "Choose the Mobile type to pick an operator."}
+            </p>
+          </div>
+        )}
 
         <div className="space-y-1.5">
           <Label htmlFor="pn-format">Output format</Label>
@@ -479,7 +527,7 @@ function ResultList({
 
   return (
     <>
-      <div className="grid shrink-0 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 border-b bg-muted/40 px-4 py-1.5 text-xs font-medium text-muted-foreground sm:grid-cols-[2.5rem_minmax(0,1.3fr)_minmax(0,1fr)_9rem_6rem_2.5rem]">
+      <div className="grid shrink-0 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 border-b bg-muted/40 px-4 py-1.5 text-xs font-medium text-muted-foreground sm:grid-cols-[2.5rem_minmax(0,1.3fr)_minmax(0,1fr)_13rem_6rem_2.5rem]">
         <span>#</span>
         <span>Number</span>
         <span className="hidden sm:block">Country</span>
@@ -497,7 +545,7 @@ function ResultList({
             return (
               <div
                 key={v.key}
-                className="absolute left-0 grid w-full grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 border-b px-4 text-sm hover:bg-muted/40 sm:grid-cols-[2.5rem_minmax(0,1.3fr)_minmax(0,1fr)_9rem_6rem_2.5rem]"
+                className="absolute left-0 grid w-full grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 border-b px-4 text-sm hover:bg-muted/40 sm:grid-cols-[2.5rem_minmax(0,1.3fr)_minmax(0,1fr)_13rem_6rem_2.5rem]"
                 style={{
                   height: v.size,
                   transform: `translateY(${v.start}px)`,
@@ -514,7 +562,9 @@ function ResultList({
                   <span className="text-muted-foreground">+{r.dial}</span>
                 </span>
                 <span className="hidden sm:block">
-                  <Badge variant="secondary">{r.type}</Badge>
+                  <Badge variant="secondary">
+                    {r.operator ? `${r.type} · ${r.operator}` : r.type}
+                  </Badge>
                 </span>
                 <span
                   className={
