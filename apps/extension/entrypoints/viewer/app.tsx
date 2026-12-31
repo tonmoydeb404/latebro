@@ -8,6 +8,7 @@ import {
   type DocNode,
 } from "@workspace/tools/lib/doc-tree"
 import { toolUrl } from "@workspace/tools/lib/site"
+import { formatXml } from "@workspace/tools/lib/xml-format"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -184,8 +185,15 @@ const Viewer = ({ doc }: { doc: ViewerDoc }) => {
 
   const [text, lang] = useMemo((): [string, CodeLang] => {
     if (!root || view === "source") return [doc.text, root ? doc.kind : "plain"]
-    if (view === "formatted") return [print(root, 2), doc.kind]
-    if (view === "minified") return [print(root, 0), doc.kind]
+    if (view === "formatted" || view === "minified") {
+      const indent = view === "formatted" ? 2 : 0
+      return [
+        doc.kind === "xml"
+          ? formatXml(doc.text, " ".repeat(indent))
+          : print(root, indent),
+        doc.kind,
+      ]
+    }
     if (view === "converted") {
       if (doc.kind === "xml") return [xmlToJson(root), "json"]
       try {
@@ -233,7 +241,7 @@ const Viewer = ({ doc }: { doc: ViewerDoc }) => {
   const [pasteOpen, setPasteOpen] = useState(false)
   const launchEditor = () => {
     window.open(
-      toolUrl("json-formatter", doc.text),
+      toolUrl(`${doc.kind}-formatter`, doc.text),
       "_blank",
       "noopener,noreferrer"
     )
@@ -287,11 +295,9 @@ const Viewer = ({ doc }: { doc: ViewerDoc }) => {
         <Button variant="ghost" size="sm" onClick={download}>
           <Download /> Download
         </Button>
-        {doc.kind === "json" && (
-          <Button variant="outline" size="sm" onClick={openEditor}>
-            <ExternalLink /> Edit
-          </Button>
-        )}
+        <Button variant="outline" size="sm" onClick={openEditor}>
+          <ExternalLink /> Edit
+        </Button>
         <Button
           variant="ghost"
           size="icon"
