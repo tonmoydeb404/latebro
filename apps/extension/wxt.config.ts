@@ -24,7 +24,23 @@ export default defineConfig({
   // MV3 everywhere (Firefox defaults to MV2 in WXT).
   manifestVersion: 3,
   dev: { server: { port: 3001 } },
-  vite: () => ({ plugins: [tailwindcss(), escapeNoncharacters] }),
+  vite: () => ({
+    plugins: [tailwindcss(), escapeNoncharacters],
+    build: {
+      rolldownOptions: {
+        // Tailwind gives no source map for CSS imported as a string (the
+        // injected windows), which only affects maps of that CSS text.
+        onwarn(warning, warn) {
+          if (
+            warning.code === "SOURCEMAP_BROKEN" &&
+            warning.plugin?.startsWith("@tailwindcss/vite")
+          )
+            return
+          warn(warning)
+        },
+      },
+    },
+  }),
   // Artifact names come from brand.json: <slug>-<version>-<browser>.zip
   zip: {
     artifactTemplate: `${brand.slug}-{{version}}-{{browser}}.zip`,
