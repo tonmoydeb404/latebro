@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { StaticPage } from "~/components/static-page"
 import { brand } from "~/lib/brand"
+import { seo } from "~/lib/seo"
 import ScreenshotsView from "~/screenshots"
 
 export const Route = createFileRoute("/_home/screenshots")({
@@ -9,14 +10,7 @@ export const Route = createFileRoute("/_home/screenshots")({
     const title = `Store Screenshots | ${brand.name}`
     const description =
       "Pixel-perfect promo assets for the Latebro store listings. Download Chrome Web Store and Firefox Add-ons screenshots and tiles at their exact required dimensions."
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-      ],
-    }
+    return seo({ title, description, path: "/screenshots" })
   },
   component: ScreenshotsPage,
 })

@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
 
 import { brand } from "~/lib/brand"
+import { seo } from "~/lib/seo"
 import { Section } from "~/components/legal-page"
 import { StaticPage } from "~/components/static-page"
 
@@ -8,14 +9,13 @@ export const Route = createFileRoute("/_home/uninstall")({
   head: () => {
     const title = `Uninstalled | ${brand.name}`
     const description = `The ${brand.name} extension was removed. Nothing was ever uploaded while you used it, and there is no account to delete.`
+    const page = seo({ title, description, path: "/uninstall" })
     return {
+      ...page,
       meta: [
-        { title },
-        { name: "description", content: description },
+        ...page.meta,
         // Only ever opened by the browser after an uninstall, not by search.
         { name: "robots", content: "noindex" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
       ],
     }
   },
@@ -31,9 +31,9 @@ function UninstalledPage() {
           Sorry to see you go
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-pretty text-muted-foreground">
-          The {brand.name} extension has been removed from your browser.
-          Nothing you pasted or opened was ever uploaded, and nothing about you
-          was kept on a server. There was never a server.
+          The {brand.name} extension has been removed from your browser. Nothing
+          you pasted or opened was ever uploaded, and nothing about you was kept
+          on a server. There was never a server.
         </p>
       </header>
 

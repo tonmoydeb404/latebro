@@ -8,6 +8,7 @@ import { Search } from "lucide-react"
 import { Highlight } from "~/components/highlight"
 import { useHomeSearch } from "~/components/home-search"
 import { brand } from "~/lib/brand"
+import { seo } from "~/lib/seo"
 import { groupTools } from "~/lib/categories"
 import { webUrl } from "~/lib/env"
 import { isExtensionTool } from "~/lib/extension"
@@ -43,6 +44,11 @@ export const Route = createFileRoute("/_home/")({
   head: () => {
     const site = webUrl.replace(/\/$/, "")
     return {
+      ...seo({
+        title: brand.title,
+        description: brand.description.full,
+        path: "/",
+      }),
       scripts: [
         {
           type: "application/ld+json",

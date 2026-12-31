@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { brand } from "~/lib/brand"
+import { seo } from "~/lib/seo"
 import { LegalPage, Section } from "~/components/legal-page"
 
 export const Route = createFileRoute("/_home/privacy")({
@@ -8,14 +9,7 @@ export const Route = createFileRoute("/_home/privacy")({
     const title = `Privacy Policy | ${brand.name}`
     const description =
       "Latebro collects nothing. Tools run in your browser and nothing you paste or open is uploaded. No accounts, no analytics, no ads."
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-      ],
-    }
+    return seo({ title, description, path: "/privacy" })
   },
   component: PrivacyPolicy,
 })

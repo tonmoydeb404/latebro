@@ -3,6 +3,7 @@ import { Button } from "@workspace/ui/components/button"
 import { ArrowRight } from "lucide-react"
 
 import { brand } from "~/lib/brand"
+import { seo } from "~/lib/seo"
 import { EXTENSION_URL, isExtensionTool } from "~/lib/extension"
 import { StaticPage } from "~/components/static-page"
 import { toolList as tools } from "~/tools/registry"
@@ -11,14 +12,7 @@ export const Route = createFileRoute("/_home/welcome")({
   head: () => {
     const title = `Welcome | ${brand.name}`
     const description = `${brand.name} is installed and ready: a popup toolbox, five tools that read the page you are on, and nothing that ever leaves your device.`
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-      ],
-    }
+    return seo({ title, description, path: "/welcome" })
   },
   component: WelcomePage,
 })

@@ -16,6 +16,8 @@ import { brand } from "~/lib/brand"
 import { webUrl } from "~/lib/env"
 import appCss from "~/styles.css?url"
 
+const ogImageUrl = `${webUrl.replace(/\/$/, "")}${brand.ogImage.path}`
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -24,10 +26,16 @@ export const Route = createRootRoute({
       { title: brand.title },
       { name: "description", content: brand.description.full },
       { name: "keywords", content: brand.keywords.join(", ") },
+      { property: "og:type", content: "website" },
       { property: "og:site_name", content: brand.name },
       { property: "og:title", content: brand.title },
       { property: "og:description", content: brand.description.short },
-      { property: "og:image", content: `${webUrl}${brand.ogImage.path}` },
+      { property: "og:image", content: ogImageUrl },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: String(brand.ogImage.width) },
+      { property: "og:image:height", content: String(brand.ogImage.height) },
+      { property: "og:image:alt", content: brand.ogImage.alt },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

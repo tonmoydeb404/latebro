@@ -9,6 +9,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { Suspense } from "react"
 
 import { brand } from "~/lib/brand"
+import { seo } from "~/lib/seo"
 import { browserLabel, isExtensionTool } from "~/lib/extension"
 import { findTool, toolComponents } from "~/tools/registry"
 
@@ -21,21 +22,13 @@ export const Route = createFileRoute("/tools/$key")({
     if (!meta) return {}
     const title = `${meta.name} | ${brand.name}`
     const readsTab = (meta.permissions ?? []).includes("activeTab")
-    const how =
-      readsTab
-        ? "It reads only the tab you click it on; nothing is uploaded."
-        : "It works in your browser; nothing is uploaded."
+    const how = readsTab
+      ? "It reads only the tab you click it on; nothing is uploaded."
+      : "It works in your browser; nothing is uploaded."
     const description = isExtensionTool(meta)
       ? `${meta.description}, in the ${brand.name} extension for ${browserLabel(meta).join(" and ")}. ${how}`
       : `${meta.description}. Runs in your browser; nothing is uploaded.`
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-      ],
-    }
+    return seo({ title, description, path: `/tools/${meta.key}` })
   },
   component: ToolPage,
   notFoundComponent: ToolNotFound,

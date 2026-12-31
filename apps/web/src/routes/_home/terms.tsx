@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { brand } from "~/lib/brand"
+import { seo } from "~/lib/seo"
 import { LegalPage, Section } from "~/components/legal-page"
 
 export const Route = createFileRoute("/_home/terms")({
@@ -8,14 +9,7 @@ export const Route = createFileRoute("/_home/terms")({
     const title = `Terms of Use | ${brand.name}`
     const description =
       "Terms for using Latebro: free, open-source tools provided as-is, with no warranty. Your data stays on your device."
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-      ],
-    }
+    return seo({ title, description, path: "/terms" })
   },
   component: TermsOfUse,
 })

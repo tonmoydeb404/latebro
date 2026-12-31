@@ -2,20 +2,14 @@ import { createFileRoute } from "@tanstack/react-router"
 import { changelog } from "@workspace/tools/lib/changelog"
 
 import { brand } from "~/lib/brand"
+import { seo } from "~/lib/seo"
 import { StaticPage } from "~/components/static-page"
 
 export const Route = createFileRoute("/_home/changelog")({
   head: () => {
     const title = `Changelog | ${brand.name}`
     const description = `What changed in each version of ${brand.name}, newest first. After every update the extension opens this page.`
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-      ],
-    }
+    return seo({ title, description, path: "/changelog" })
   },
   component: ChangelogPage,
 })
