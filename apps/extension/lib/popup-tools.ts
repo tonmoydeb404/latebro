@@ -1,5 +1,6 @@
 import {
   Braces,
+  CodeXml,
   Calculator,
   Camera,
   FileCode2,
@@ -122,6 +123,13 @@ export const POPUP_ENTRIES: PopupEntry[] = [
     name: "YAML Formatter",
     description: "Tidy up and check YAML data",
     icon: Braces,
+    kind: "site",
+  },
+  {
+    key: "xml-formatter",
+    name: "XML Formatter",
+    description: "Tidy up and check XML data",
+    icon: CodeXml,
     kind: "site",
   },
   {

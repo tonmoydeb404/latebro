@@ -1,6 +1,7 @@
 import { TTool } from "@workspace/tools/types/tool"
 import {
   Braces,
+  CodeXml,
   Calculator,
   Camera,
   Clipboard,
@@ -60,6 +61,14 @@ export const tools: TTool[] = [
     category: "Development",
     icon: FileText,
     color: "#0ea5e9",
+  },
+  {
+    key: "xml-formatter",
+    name: "XML Formatter",
+    description: "Format, minify and validate XML",
+    category: "Development",
+    icon: CodeXml,
+    color: "#d97706",
   },
   {
     key: "fake-data-generator",

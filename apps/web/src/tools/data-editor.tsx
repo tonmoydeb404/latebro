@@ -1,6 +1,8 @@
 import { useNavigate } from "@tanstack/react-router"
 import { sortDeep } from "@workspace/tools/lib/data"
+import { parseXmlTree, xmlToJson } from "@workspace/tools/lib/doc-tree"
 import { readHandoff, setPendingInput } from "@workspace/tools/lib/site"
+import { findXmlProblem, formatXml } from "@workspace/tools/lib/xml-format"
 import type { TToolProps } from "@workspace/tools/types/tool"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
@@ -49,16 +51,27 @@ import { HeaderActions } from "~/components/header-actions"
 import { downloadText } from "~/lib/download"
 import { usePersisted } from "~/lib/use-persisted"
 
-type Lang = "json" | "yaml"
+type Lang = "json" | "yaml" | "xml"
+
+/** What each editor previews and hands over to. */
+const PREVIEW: Record<Lang, "json" | "yaml"> = {
+  json: "yaml",
+  yaml: "json",
+  xml: "json",
+}
+const MIME: Record<Lang, string> = {
+  json: "application/json",
+  yaml: "text/yaml",
+  xml: "application/xml",
+}
 type Problem = { message: string; line: number; column: number }
 type Analysis =
-  | { ok: true; value: unknown }
-  | { ok: false; error: Problem }
-  | { ok: null }
+  { ok: true; value: unknown } | { ok: false; error: Problem } | { ok: null }
 
 const SAMPLES: Record<Lang, string> = {
   json: '{"name":"Ada","roles":["admin","editor"],"active":true,"profile":{"age":36,"city":"London"}}',
   yaml: "name: Ada\nroles:\n  - admin\n  - editor\nactive: true\nprofile:\n  age: 36\n  city: London\n",
+  xml: '<?xml version="1.0"?><user active="true"><name>Ada</name><roles><role>admin</role><role>editor</role></roles></user>',
 }
 
 /** Turn a JSON.parse failure into a line and column, for V8 and Firefox. */
@@ -87,6 +100,11 @@ function analyze(lang: Lang, text: string): Analysis {
       return { ok: false, error: jsonProblem(text, e) }
     }
   }
+  if (lang === "xml") {
+    const error = findXmlProblem(text)
+    // XML stays text: it is reformatted from the source, never from a value.
+    return error ? { ok: false, error } : { ok: true, value: text }
+  }
   const doc = parseDocument(text)
   if (doc.errors.length) {
     const e = doc.errors[0]
@@ -102,9 +120,20 @@ function analyze(lang: Lang, text: string): Analysis {
   return { ok: true, value: doc.toJS() }
 }
 
-const indentValue = (indent: string) => (indent === "tab" ? "\t" : Number(indent))
+const indentValue = (indent: string) =>
+  indent === "tab" ? "\t" : Number(indent)
 
-function render(lang: Lang, value: unknown, indent: string, sort: boolean, min = false) {
+function render(
+  lang: Lang,
+  value: unknown,
+  indent: string,
+  sort: boolean,
+  min = false
+) {
+  if (lang === "xml") {
+    const unit = indent === "tab" ? "\t" : " ".repeat(Number(indent))
+    return formatXml(value as string, min ? "" : unit)
+  }
   const data = sort ? sortDeep(value) : value
   if (lang === "json")
     return JSON.stringify(data, null, min ? 0 : indentValue(indent))
@@ -113,9 +142,9 @@ function render(lang: Lang, value: unknown, indent: string, sort: boolean, min =
 
 function DataEditor({ lang }: TToolProps & { lang: Lang }) {
   const navigate = useNavigate()
-  const other: Lang = lang === "json" ? "yaml" : "json"
-  const LABEL = lang === "json" ? "JSON" : "YAML"
-  const OTHER = other === "json" ? "JSON" : "YAML"
+  const other = PREVIEW[lang]
+  const LABEL = lang.toUpperCase()
+  const OTHER = other.toUpperCase()
 
   const [text, setText] = usePersisted<string>(`latebro:editor:${lang}`, "")
   const [indent, setIndent] = usePersisted("latebro:editor:indent", "2")
@@ -140,11 +169,12 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
   const converted = useMemo(() => {
     if (!valid) return ""
     try {
+      if (lang === "xml") return xmlToJson(parseXmlTree(text))
       return render(other, result.value, indent, sort)
     } catch (e) {
       return String(e)
     }
-  }, [valid, result, other, indent, sort])
+  }, [valid, result, lang, text, other, indent, sort])
 
   const lines = text ? text.split("\n").length : 0
   const bytes = new Blob([text]).size
@@ -167,11 +197,18 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
       const clip = await navigator.clipboard.readText()
       if (clip) setText(clip)
     } catch {
-      toast.error("Allow clipboard access to paste, or press Ctrl/Cmd+V in the editor.")
+      toast.error(
+        "Allow clipboard access to paste, or press Ctrl/Cmd+V in the editor."
+      )
     }
   }
 
-  const iconBtn = (label: string, onClick: () => void, icon: React.ReactNode, disabled?: boolean) => (
+  const iconBtn = (
+    label: string,
+    onClick: () => void,
+    icon: React.ReactNode,
+    disabled?: boolean
+  ) => (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
@@ -202,7 +239,7 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
         >
           <WandSparkles /> Format
         </Button>
-        {lang === "json" && (
+        {lang !== "yaml" && (
           <Button
             variant="ghost"
             size="sm"
@@ -228,14 +265,16 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
                 <SelectContent>
                   <SelectItem value="2">2 spaces</SelectItem>
                   <SelectItem value="4">4 spaces</SelectItem>
-                  {lang === "json" && <SelectItem value="tab">Tab</SelectItem>}
+                  {lang !== "yaml" && <SelectItem value="tab">Tab</SelectItem>}
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="sort">Sort keys on format</Label>
-              <Switch id="sort" checked={sort} onCheckedChange={setSort} />
-            </div>
+            {lang !== "xml" && (
+              <div className="flex items-center justify-between">
+                <Label htmlFor="sort">Sort keys on format</Label>
+                <Switch id="sort" checked={sort} onCheckedChange={setSort} />
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <Label htmlFor="wrap">Wrap long lines</Label>
               <Switch id="wrap" checked={wrap} onCheckedChange={setWrap} />
@@ -265,12 +304,7 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
         )}
         {iconBtn(
           "Download",
-          () =>
-            downloadText(
-              `data.${lang}`,
-              text,
-              lang === "json" ? "application/json" : "text/yaml"
-            ),
+          () => downloadText(`data.${lang}`, text, MIME[lang]),
           <Download />,
           !text
         )}
@@ -288,7 +322,10 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
             placeholder={`Paste or type ${LABEL} here`}
             onMount={(editor) =>
               editor.onDidChangeCursorPosition((e) =>
-                setCursor({ line: e.position.lineNumber, column: e.position.column })
+                setCursor({
+                  line: e.position.lineNumber,
+                  column: e.position.column,
+                })
               )
             }
           />
@@ -318,7 +355,10 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
                         navigate({
                           to: "/tools/$key",
                           params: {
-                            key: other === "json" ? "json-formatter" : "yaml-formatter",
+                            key:
+                              other === "json"
+                                ? "json-formatter"
+                                : "yaml-formatter",
                           },
                         })
                       }}
@@ -333,7 +373,11 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
                     language={other}
                     readOnly
                     wordWrap={wrap}
-                    placeholder={valid ? undefined : `Valid ${LABEL} appears here as ${OTHER}`}
+                    placeholder={
+                      valid
+                        ? undefined
+                        : `Valid ${LABEL} appears here as ${OTHER}`
+                    }
                   />
                 </div>
               </div>
@@ -353,7 +397,8 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
           <span className="flex min-w-0 items-center gap-1.5 text-destructive">
             <TriangleAlert className="size-3.5 shrink-0" />
             <span className="truncate">
-              Line {result.error.line}, column {result.error.column}: {result.error.message}
+              Line {result.error.line}, column {result.error.column}:{" "}
+              {result.error.message}
             </span>
           </span>
         )}
@@ -379,6 +424,9 @@ function DataEditor({ lang }: TToolProps & { lang: Lang }) {
 
 export const JsonEditorTool = (props: TToolProps) => (
   <DataEditor lang="json" {...props} />
+)
+export const XmlEditorTool = (props: TToolProps) => (
+  <DataEditor lang="xml" {...props} />
 )
 export const YamlEditorTool = (props: TToolProps) => (
   <DataEditor lang="yaml" {...props} />

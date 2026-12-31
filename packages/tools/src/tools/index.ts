@@ -20,6 +20,9 @@ const tools: Record<string, ComponentType<TToolProps>> = {
   "yaml-formatter": lazy(() =>
     import("./yaml-formatter").then((m) => ({ default: m.YAMLFormatter }))
   ),
+  "xml-formatter": lazy(() =>
+    import("./xml-formatter").then((m) => ({ default: m.XMLFormatter }))
+  ),
   "fake-data-generator": lazy(() =>
     import("./fake-data-generator").then((m) => ({
       default: m.FakeDataGenerator,
