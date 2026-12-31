@@ -1,7 +1,7 @@
 import { NavContext } from "@workspace/tools/lib/nav"
 import { clearPendingInput, openFullView } from "@workspace/tools/lib/site"
 import { Button } from "@workspace/ui/components/button"
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
 import {
   findEntry,
   pushRecent,
@@ -27,8 +27,6 @@ const convert = (force = false) =>
 const NOTICES: Partial<Record<ConvertResult, string>> = {
   unreadable:
     "Your browser didn't let Latebro read this file. Its own JSON viewer may be in the way. You can paste the contents into the JSON editor below.",
-  "too-large":
-    "This file is too large for the viewer. The limit is about 10 MB.",
 }
 
 const App = () => {
@@ -73,20 +71,33 @@ const App = () => {
 
   const { theme, toggle } = useTheme()
 
-  // Clicking the icon on a JSON or XML document opens it in the viewer.
+  // Clicking the icon on a JSON or XML document turns it into an editor.
   const [conversionResult, setResult] = useState<ConvertResult | null>(null)
   const [dismissed, setDismissed] = useState(false)
   const handle = (result: ConvertResult) => {
     if (result === "converted") window.close()
     else setResult(result)
   }
+  // Until we know whether this click opens a document, draw nothing: a list
+  // that appears and vanishes reads as a flash. A slow page doesn't get to
+  // hold the popup hostage though.
+  const [waited, setWaited] = useState(false)
   useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), 400)
     conversion ??= convert()
     void conversion.then(handle)
+    return () => clearTimeout(timer)
   }, [])
+  const ready = conversionResult !== null || waited
+  useLayoutEffect(() => {
+    // The stylesheet gives the popup its size only once there is content.
+    if (ready) document.documentElement.dataset.ready = ""
+  }, [ready])
 
   const notice = conversionResult ? NOTICES[conversionResult] : undefined
   const blockedFile = conversionResult === "file-blocked" && !dismissed
+
+  if (!ready) return null
 
   return (
     <NavContext.Provider value={{ openTool: navigateTo }}>
@@ -105,9 +116,9 @@ const App = () => {
         )}
         {!selected && conversionResult === "offer" && (
           <div className="flex items-center justify-between gap-2 border-b bg-accent px-3 py-2 text-xs">
-            <span>This page can open in the viewer.</span>
+            <span>This page can open in the editor.</span>
             <Button size="xs" onClick={() => void convert(true).then(handle)}>
-              Open viewer
+              Open editor
             </Button>
           </div>
         )}

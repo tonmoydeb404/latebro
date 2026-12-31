@@ -4,7 +4,7 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { ChevronRight, Copy, Route } from "lucide-react"
 import { useEffect, useRef } from "react"
-import { TOKEN_CLASS } from "./code"
+import { TOKEN_CLASS } from "./colors"
 
 const summary = (n: DocNode) => {
   const count = n.children.length

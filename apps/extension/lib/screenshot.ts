@@ -107,7 +107,7 @@ const pageRestore = () => {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-const blobToUrl = (blob: Blob): Promise<string> => {
+export const blobToUrl = (blob: Blob): Promise<string> => {
   if (typeof URL.createObjectURL === "function") {
     return Promise.resolve(URL.createObjectURL(blob))
   }

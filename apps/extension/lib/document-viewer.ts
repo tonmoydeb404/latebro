@@ -1,34 +1,20 @@
-import type { DocKind } from "@workspace/tools/lib/doc-tree"
-
 /**
- * Hands the JSON/XML document in the active tab to the viewer page. Runs from
- * the popup, so `activeTab` covers it: no host permissions, and nothing is
- * read until the person clicks the toolbar icon.
+ * Turns the JSON/XML document in the active tab into an editor, in place. Runs
+ * from the popup, so `activeTab` covers it: no host permissions, and nothing
+ * is read until the person clicks the toolbar icon.
  */
-
-export type ViewerDoc = { kind: DocKind; url: string; text: string }
 
 export type ConvertResult =
   | "converted"
   | "none"
-  /** Already viewed in this tab and came back: offer, don't force. */
+  /** The editor was closed on this page: offer to bring it back. */
   | "offer"
   /** Looks like JSON or XML, but the page would not hand it over. */
   | "unreadable"
   | "file-blocked"
-  | "too-large"
 
-const SEEN = "latebro:viewed:"
 const looksLikeDocument = (url: string) =>
   /\.(json|geojson|xml)$/i.test(url.split(/[?#]/)[0]!)
-
-const PREFIX = "latebro:doc:"
-
-export const readViewerDoc = async (id: string): Promise<ViewerDoc | null> => {
-  const key = PREFIX + id
-  const got = await browser.storage.session.get(key)
-  return (got[key] as ViewerDoc | undefined) ?? null
-}
 
 /** Injected into the page, so it must not reference anything outside itself. */
 function grabDocument(): { kind: "json" | "xml"; text: string } | null {
@@ -66,17 +52,9 @@ function grabDocument(): { kind: "json" | "xml"; text: string } | null {
   }
 }
 
-const save = async (key: string, doc: ViewerDoc) => {
-  try {
-    await browser.storage.session.set({ [key]: doc })
-  } catch {
-    // Session storage is full: drop older documents and try once more.
-    const all = await browser.storage.session.get(null)
-    await browser.storage.session.remove(
-      Object.keys(all).filter((k) => k.startsWith(PREFIX))
-    )
-    await browser.storage.session.set({ [key]: doc })
-  }
+type Page = {
+  __latebroDoc?: { visible: boolean; show: () => void }
+  __latebroDocInput?: unknown
 }
 
 export async function convertActiveTab(
@@ -85,15 +63,50 @@ export async function convertActiveTab(
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true })
   if (!tab?.id || !tab.url) return "none"
   const url = tab.url
+  const target = { tabId: tab.id }
 
-  let found: ReturnType<typeof grabDocument> = null
   try {
+    // Already an editor here (possibly closed)? Keep it, edits and all.
+    const [state] = await browser.scripting.executeScript({
+      target,
+      args: [!!opts.force],
+      func: (force: boolean) => {
+        const doc = (window as unknown as Page).__latebroDoc
+        if (!doc) return null
+        if (doc.visible) return "open"
+        if (!force) return "closed"
+        doc.show()
+        return "shown"
+      },
+    })
+    if (state?.result === "open") return "none"
+    if (state?.result === "closed") return "offer"
+    if (state?.result === "shown") return "converted"
+
     const [res] = await browser.scripting.executeScript({
-      target: { tabId: tab.id },
+      target,
       func: grabDocument,
     })
-    found = res?.result ?? null
-  } catch {
+    const found = res?.result
+    if (!found?.text.trim()) return "none"
+
+    // A file injection takes no arguments, so the text is handed over first.
+    await browser.scripting.executeScript({
+      target,
+      args: [found],
+      func: (input: unknown) => {
+        ;(window as unknown as Page).__latebroDocInput = input
+      },
+    })
+    // The background finishes the job, so the popup can close right away
+    // instead of staying up while the editor loads.
+    void browser.runtime.sendMessage({
+      type: "latebro:open-document",
+      tabId: target.tabId,
+    })
+    return "converted"
+  } catch (e) {
+    console.warn("document editor:", e)
     // Restricted page, or a local file without file access.
     if (!looksLikeDocument(url)) return "none"
     if (url.startsWith("file:")) {
@@ -102,29 +115,4 @@ export async function convertActiveTab(
     }
     return "unreadable"
   }
-  if (!found?.text.trim()) return "none"
-
-  // Coming back to the original must not trap the person in the viewer, or
-  // no other tool could ever be used on this page.
-  const seen = SEEN + tab.id
-  if (!opts.force) {
-    const got = await browser.storage.session.get(seen)
-    if (got[seen] === url) return "offer"
-  }
-
-  const id = crypto.randomUUID()
-  try {
-    await save(PREFIX + id, { ...found, url })
-  } catch {
-    return "too-large"
-  }
-  await browser.storage.session.set({ [seen]: url })
-  // The source address travels too, so the viewer can offer it again even
-  // after the document itself is gone from memory.
-  await browser.tabs.update(tab.id, {
-    url: browser.runtime.getURL(
-      `/viewer.html?src=${encodeURIComponent(url)}#${id}`
-    ),
-  })
-  return "converted"
 }
