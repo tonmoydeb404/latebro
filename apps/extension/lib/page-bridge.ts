@@ -23,13 +23,11 @@ async function activeTab() {
     )
   }
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true })
-  if (!tab?.id || !tab.url) {
-    throw new PageBridgeError("No active tab", "failed")
-  }
-  // Browser-internal and store pages can't be scripted.
-  if (!/^https?:|^file:/.test(tab.url)) {
+  // Browser-internal and store pages can't be scripted (and may not even
+  // report an address).
+  if (!tab?.id || !tab.url || !/^https?:|^file:/.test(tab.url)) {
     throw new PageBridgeError(
-      "This page can't be inspected (browser or store page).",
+      "Colors, fonts and text can't be read from this page (browser or store page).",
       "restricted-page"
     )
   }

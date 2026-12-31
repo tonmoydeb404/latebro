@@ -71,15 +71,29 @@ export default defineBackground(() => {
     }
   })
 
+  // A shortcut has no window to explain itself in, so it marks the toolbar
+  // icon; opening the popup on that page then says what to do.
+  const shortcutFailed = (e: unknown) => {
+    console.warn("shortcut:", e)
+    setBadge("!")
+    browser.action
+      .setTitle({ title: "That didn't work on this page. Click to see why." })
+      .catch(() => {})
+    setTimeout(() => {
+      setBadge("")
+      browser.action.setTitle({ title: brand.appName }).catch(() => {})
+    }, 4000)
+  }
+
   // Keyboard shortcuts (see manifest `commands`). A command grants `activeTab`.
   browser.commands.onCommand.addListener((command) => {
     if (command === "pick-color") {
-      launchColorPicker().catch((e) => console.warn("color picker:", e))
+      launchColorPicker().catch(shortcutFailed)
     }
     if (command === "capture-page") {
       captureTab({ scope: "full", format: "png" }, (n) => setBadge(String(n)))
-        .catch((e) => console.warn("capture:", e))
-        .finally(() => setBadge(""))
+        .then(() => setBadge(""))
+        .catch(shortcutFailed)
     }
   })
 
@@ -98,7 +112,9 @@ export default defineBackground(() => {
       // open window.
       const asked = (m as { panel?: string }).panel
       const inspect = (m as { inspect?: boolean }).inspect === true
-      const panel = asked ? PANEL_FILES[asked as keyof typeof PANEL_FILES] : undefined
+      const panel = asked
+        ? PANEL_FILES[asked as keyof typeof PANEL_FILES]
+        : undefined
       if (!panel) return
       const tabId = sender.tab?.id
       const target = tabId

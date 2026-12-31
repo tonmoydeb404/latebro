@@ -37,6 +37,10 @@ const overrides: Record<string, Partial<TTool>> = {
     description:
       "Edit, format, validate and convert YAML in a full code editor",
   },
+  "xml-formatter": {
+    name: "XML Editor",
+    description: "Edit, format, validate and convert XML in a full code editor",
+  },
   "fake-data-generator": {
     name: "Fake Data Generator",
     description:
@@ -100,6 +104,9 @@ const webComponents: Record<string, ToolComponent> = {
   ),
   "yaml-formatter": lazy(() =>
     import("./data-editor").then((m) => ({ default: m.YamlEditorTool }))
+  ),
+  "xml-formatter": lazy(() =>
+    import("./data-editor").then((m) => ({ default: m.XmlEditorTool }))
   ),
   "jwt-decoder": lazy(() =>
     import("./jwt-decoder").then((m) => ({ default: m.JwtDecoderTool }))

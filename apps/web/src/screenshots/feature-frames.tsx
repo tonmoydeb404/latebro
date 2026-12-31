@@ -1,1205 +1,1019 @@
-import { Check, Camera } from "lucide-react"
-import type { ReactNode } from "react"
-import { BrandMark } from "./logo"
-import { fontMono, fontSans, palette } from "./palette"
-import { FeatureLayout } from "./kit"
+import { Check, Pipette } from "lucide-react"
+import { Headline } from "./kit"
+import { BrandLockup, BrandMark } from "./logo"
+import { palette } from "./palette"
+import {
+  AppHeader,
+  Bar,
+  Box,
+  Canvas,
+  Key,
+  mono,
+  Points,
+  shadow,
+  Surface,
+} from "./parts"
 import { PopupMock } from "./popup-mock"
 
 /* ---------------------------------------------------------------------------
- * Shared browser-window mock — the page the tools run on.
+ * The popup tour: the toolbox fanned out, list first, two tools behind it.
  * ------------------------------------------------------------------------- */
 
-const BrowserWindow = ({
-  url,
-  children,
-  width = 520,
-  height = 380,
-}: {
-  url: string
-  children: ReactNode
-  width?: number
-  height?: number
-}) => (
-  <div
-    style={{
-      width,
-      height,
-      borderRadius: 12,
-      border: `1px solid ${palette.line}`,
-      background: palette.white,
-      overflow: "hidden",
-      boxShadow: "0 32px 64px -32px rgba(20,23,31,0.35)",
-    }}
-  >
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        padding: "12px 14px",
-        borderBottom: `1px solid ${palette.line}`,
-        background: palette.card,
-      }}
+export const PopupFrame = () => (
+  <Canvas>
+    <Box
+      x={0}
+      y={54}
+      w={1280}
+      style={{ display: "grid", justifyItems: "center" }}
     >
-      <span style={{ display: "flex", gap: 6 }}>
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
+      <Headline size={56}>The whole toolbox, one click away.</Headline>
+      <div style={{ marginTop: 22 }}>
+        <Points
+          items={[
+            "Color Picker, Font Finder",
+            "Page Screenshot, OG Preview",
+            "Everything stays local",
+          ]}
+        />
+      </div>
+    </Box>
+
+    <Box x={100} y={290} w={360} h={560} style={Surface}>
+      <AppHeader name="Password Maker" />
+      <div style={{ padding: 18, display: "grid", gap: 14 }}>
+        <div
+          style={{
+            ...mono,
+            fontSize: 22,
+            fontWeight: 600,
+            padding: "20px 14px",
+            border: `1px solid ${palette.line}`,
+            borderRadius: 10,
+            background: palette.paper,
+            wordBreak: "break-all",
+          }}
+        >
+          t7#Vq-9mLx!2Rd
+        </div>
+        <Bar w="100%" h={8} color={palette.primary} />
+        <div style={{ fontSize: 14, color: palette.muted }}>
+          Very strong · 14 characters
+        </div>
+        {["Uppercase", "Numbers", "Symbols"].map((label) => (
+          <div
+            key={label}
             style={{
-              width: 10,
-              height: 10,
-              borderRadius: 999,
-              background: palette.line,
+              display: "flex",
+              justifyContent: "space-between",
+              fontSize: 15,
             }}
-          />
+          >
+            {label}
+            <Check size={18} color={palette.primary} />
+          </div>
         ))}
-      </span>
-      <span
-        style={{
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          height: 30,
-          borderRadius: 999,
-          border: `1px solid ${palette.line}`,
-          background: palette.paper,
-          fontFamily: fontMono,
-          fontSize: 13,
-          color: palette.muted,
-        }}
-      >
-        {url}
-      </span>
-      <BrandMark size={26} />
-    </div>
-    {children}
-  </div>
+        <Key on style={{ padding: 11 }}>
+          Copy password
+        </Key>
+      </div>
+    </Box>
+
+    <Box x={820} y={290} w={360} h={560} style={Surface}>
+      <AppHeader name="Notes" />
+      <div style={{ padding: 18, fontSize: 16, display: "grid", gap: 16 }}>
+        <div style={{ fontWeight: 600 }}>Before the launch</div>
+        {[
+          "Check the share card",
+          "Grab the brand green",
+          "Screenshot the pricing page",
+          "Flush DNS after the move",
+        ].map((line) => (
+          <div
+            key={line}
+            style={{
+              display: "flex",
+              gap: 10,
+              paddingBottom: 14,
+              borderBottom: `1px solid ${palette.lineSoft}`,
+            }}
+          >
+            {line}
+          </div>
+        ))}
+      </div>
+    </Box>
+
+    <Box x={460} y={238}>
+      <PopupMock full />
+    </Box>
+  </Canvas>
 )
 
-/** Skeleton text lines filling a mock page. */
-const TextLines = ({
-  widths,
-  gap = 10,
-  marginTop = 18,
-}: {
-  widths: number[]
-  gap?: number
-  marginTop?: number
-}) => (
-  <div style={{ marginTop, display: "grid", gap, width: "100%" }}>
-    {widths.map((w, i) => (
-      <span
-        key={i}
+/* ---------------------------------------------------------------------------
+ * Color Picker: a loupe over the page, the picked color, the page's palette.
+ * ------------------------------------------------------------------------- */
+
+const ramp = [
+  "#d7ebe0",
+  "#a9d3bd",
+  "#6fb392",
+  "#2e7d5b",
+  "#25664a",
+  "#1b4b37",
+  "#123125",
+]
+const pageColors = [
+  "#2e7d5b",
+  "#c6f432",
+  "#14171f",
+  "#363b48",
+  "#6b7180",
+  "#dcd8ce",
+  "#ebe6da",
+  "#f7f3eb",
+  "#ffffff",
+]
+
+export const ColorPickerFrame = () => (
+  <Canvas>
+    <Box x={72} y={60} w={460}>
+      <Headline size={64}>Pick any color.</Headline>
+      <div style={{ marginTop: 28 }}>
+        <Points
+          column
+          items={[
+            "One click copies the hex",
+            "Every color on the page",
+            "Contrast checked for you",
+          ]}
+        />
+      </div>
+    </Box>
+
+    {/* the loupe: magnified pixels on the edge of a button */}
+    <Box
+      x={545}
+      y={64}
+      w={360}
+      h={360}
+      style={{
+        borderRadius: "50%",
+        overflow: "hidden",
+        border: `10px solid ${palette.ink}`,
+        boxShadow: shadow,
+        display: "grid",
+        gridTemplateColumns: "repeat(11, 1fr)",
+        background: palette.white,
+      }}
+    >
+      {Array.from({ length: 121 }, (_, i) => {
+        const col = i % 11
+        const row = Math.floor(i / 11)
+        const inside = col + row > 7
+        const edge = col + row === 7
+        return (
+          <div
+            key={i}
+            style={{
+              background: edge ? "#97bfac" : inside ? "#2e7d5b" : palette.white,
+              boxShadow: "inset 0 0 0 0.5px rgba(20,23,31,0.14)",
+              outline:
+                col === 5 && row === 5 ? `3px solid ${palette.lime}` : "none",
+              outlineOffset: -3,
+            }}
+          />
+        )
+      })}
+    </Box>
+    <Box
+      x={668}
+      y={402}
+      style={{
+        ...mono,
+        background: palette.ink,
+        color: palette.lime,
+        fontSize: 18,
+        fontWeight: 600,
+        padding: "8px 16px",
+        borderRadius: 8,
+      }}
+    >
+      #2E7D5B
+    </Box>
+
+    <Box x={928} y={60} w={292} style={Surface}>
+      <AppHeader name="Color Picker" />
+      <div style={{ padding: 16, display: "grid", gap: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 8,
+              background: "#2e7d5b",
+            }}
+          />
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 600 }}>Sea green</div>
+            <div style={{ ...mono, fontSize: 13, color: palette.muted }}>
+              #2E7D5B
+            </div>
+          </div>
+        </div>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(7, 1fr)",
+            gap: 4,
+          }}
+        >
+          {ramp.map((hex, i) => (
+            <div
+              key={hex}
+              style={{
+                height: 28,
+                borderRadius: 6,
+                background: hex,
+                outline: i === 3 ? `2px solid ${palette.ink}` : "none",
+                outlineOffset: 2,
+              }}
+            />
+          ))}
+        </div>
+        {[
+          ["on white", "5.0:1", "AA"],
+          ["on black", "4.2:1", "Fails AA"],
+        ].map(([on, ratio, mark]) => (
+          <div
+            key={on}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              fontSize: 13,
+              padding: "7px 10px",
+              border: `1px solid ${palette.line}`,
+              borderRadius: 6,
+            }}
+          >
+            <span style={{ color: palette.muted }}>{on}</span>
+            <span style={mono}>{ratio}</span>
+            <span style={{ fontWeight: 600 }}>{mark}</span>
+          </div>
+        ))}
+        <Key on style={{ padding: 10 }}>
+          <Pipette size={16} /> Pick from page
+        </Key>
+      </div>
+    </Box>
+
+    <Box x={72} y={528} w={1148} h={320} style={{ ...Surface, padding: 26 }}>
+      <div style={{ fontSize: 16, fontWeight: 600 }}>Colors on this page</div>
+      <div
         style={{
-          width: w,
-          height: 12,
-          borderRadius: 6,
-          background: palette.secondary,
+          marginTop: 18,
+          display: "grid",
+          gridTemplateColumns: "repeat(9, 1fr)",
+          gap: 14,
         }}
-      />
+      >
+        {pageColors.map((hex) => (
+          <div key={hex}>
+            <div
+              style={{
+                height: 140,
+                borderRadius: 10,
+                background: hex,
+                border: `1px solid ${palette.line}`,
+              }}
+            />
+            <div style={{ ...mono, marginTop: 10, fontSize: 14 }}>
+              {hex.toUpperCase()}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Box>
+  </Canvas>
+)
+
+/* ---------------------------------------------------------------------------
+ * Font Finder: the hover tip on the page, the families it found underneath.
+ * ------------------------------------------------------------------------- */
+
+const families = [
+  {
+    name: "Georgia",
+    kind: "Serif · 2 weights",
+    share: 62,
+    face: "Georgia, serif",
+  },
+  {
+    name: "Helvetica Neue",
+    kind: "Sans serif · 3 weights",
+    share: 31,
+    face: "'Helvetica Neue', Arial, sans-serif",
+  },
+  { name: "Menlo", kind: "Monospace", share: 7, face: "Menlo, monospace" },
+]
+
+export const FontFinderFrame = () => (
+  <Canvas>
+    <Box
+      x={0}
+      y={46}
+      w={1280}
+      style={{ display: "grid", justifyItems: "center" }}
+    >
+      <Headline size={60}>Which font is that?</Headline>
+      <div style={{ marginTop: 20 }}>
+        <Points
+          items={[
+            "The resolved font, not a guess",
+            "The stack behind it",
+            "Size, weight, line height",
+          ]}
+        />
+      </div>
+    </Box>
+
+    <Box
+      x={72}
+      y={210}
+      w={1136}
+      h={300}
+      style={{ ...Surface, background: palette.white }}
+    >
+      <Box
+        x={56}
+        y={50}
+        style={{
+          fontFamily: "Georgia, serif",
+          fontSize: 76,
+          fontWeight: 700,
+          whiteSpace: "nowrap",
+          padding: "2px 14px",
+          outline: `3px solid ${palette.primary}`,
+          background: `${palette.lime}55`,
+        }}
+      >
+        Launch checklist
+      </Box>
+      <Box x={70} y={190} style={{ display: "grid", gap: 16 }}>
+        <Bar w={520} />
+        <Bar w={470} />
+        <Bar w={500} />
+      </Box>
+      <Box
+        x={742}
+        y={74}
+        w={330}
+        style={{
+          background: palette.ink,
+          color: palette.paper,
+          borderRadius: 10,
+          padding: "20px 24px",
+          boxShadow: shadow,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 30,
+            fontFamily: "Georgia, serif",
+            fontWeight: 700,
+          }}
+        >
+          Georgia
+        </div>
+        <div
+          style={{ ...mono, fontSize: 15, marginTop: 8, color: palette.lime }}
+        >
+          76px · 700 · 1.35
+        </div>
+        <div style={{ ...mono, fontSize: 13, marginTop: 14, opacity: 0.7 }}>
+          Georgia, serif
+        </div>
+      </Box>
+    </Box>
+
+    {families.map((f, i) => (
+      <Box
+        key={f.name}
+        x={72 + i * 386}
+        y={536}
+        w={364}
+        h={300}
+        style={Surface}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            padding: "16px 20px",
+            borderBottom: `1px solid ${palette.line}`,
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 22, fontWeight: 600 }}>{f.name}</div>
+            <div style={{ fontSize: 13, color: palette.muted }}>{f.kind}</div>
+          </div>
+          <div style={{ fontSize: 14, color: palette.muted }}>{f.share}%</div>
+        </div>
+        <div style={{ padding: 20 }}>
+          <div
+            style={{
+              fontFamily: f.face,
+              fontSize: 25,
+              lineHeight: 1.3,
+              height: 68,
+            }}
+          >
+            The quick brown fox jumps over
+          </div>
+          <div
+            style={{
+              marginTop: 16,
+              height: 6,
+              borderRadius: 6,
+              background: palette.secondary,
+            }}
+          >
+            <Bar w={`${f.share}%`} h={6} color={palette.primary} />
+          </div>
+        </div>
+      </Box>
+    ))}
+  </Canvas>
+)
+
+/* ---------------------------------------------------------------------------
+ * Page Screenshot: the long page on the left, the framed file on the right.
+ * ------------------------------------------------------------------------- */
+
+const LongPage = () => (
+  <div style={{ padding: "30px 26px", display: "grid", gap: 14 }}>
+    {[0, 1, 2].map((i) => (
+      <div key={i} style={{ display: "grid", gap: 14, marginBottom: 14 }}>
+        <Bar w={170} h={22} color={palette.ink} />
+        <Bar w="100%" />
+        <Bar w="84%" />
+        <Bar
+          w="100%"
+          h={120}
+          color={i === 1 ? palette.accentWash : palette.paper}
+        />
+        <Bar w="92%" />
+      </div>
     ))}
   </div>
 )
 
-/** Floating results card layered over the browser window. */
-const FloatCard = ({
-  label,
-  children,
-  width = 250,
-  offset = { right: 0, bottom: 0 },
-}: {
-  label: string
-  children: ReactNode
-  width?: number
-  offset?: { right: number; bottom: number }
-}) => (
-  <div
-    style={{
-      position: "absolute",
-      right: offset.right,
-      bottom: offset.bottom,
-      width,
-      borderRadius: 12,
-      border: `1px solid ${palette.line}`,
-      background: palette.card,
-      boxShadow: "0 24px 48px -24px rgba(20,23,31,0.4)",
-      padding: "16px 18px",
-    }}
-  >
-    <p
+export const PageScreenshotFrame = () => (
+  <Canvas>
+    <Box
+      x={72}
+      y={-20}
+      w={330}
+      h={860}
+      style={{ ...Surface, background: palette.white, borderRadius: 0 }}
+    >
+      <LongPage />
+    </Box>
+    <Box
+      x={48}
+      y={430}
+      w={378}
+      style={{ borderTop: `3px dashed ${palette.primary}` }}
+    />
+    <Box
+      x={296}
+      y={414}
       style={{
-        margin: 0,
-        fontFamily: fontMono,
-        fontSize: 12,
+        ...mono,
+        fontSize: 13,
         fontWeight: 600,
-        letterSpacing: "0.1em",
-        textTransform: "uppercase",
-        color: palette.muted,
+        background: palette.primary,
+        color: palette.card,
+        padding: "6px 12px",
+        borderRadius: 999,
       }}
     >
-      {label}
-    </p>
-    {children}
-  </div>
-)
+      the fold
+    </Box>
 
-/* ---------------------------------------------------------------------------
- * The extension popup.
- * ------------------------------------------------------------------------- */
-
-/** The extension popup tour — the popup at its real size. */
-export const PopupFrame = () => (
-  <FeatureLayout
-    kicker="The extension"
-    headline="The whole toolbox, one click away."
-    bullets={[
-      "Color Picker, Font Finder",
-      "Page Screenshot, OG Preview",
-      "Hands off to the website",
-      "Everything stays local",
-    ]}
-  >
-    <PopupMock />
-  </FeatureLayout>
-)
-
-/* ---------------------------------------------------------------------------
- * Color Picker.
- * ------------------------------------------------------------------------- */
-
-const ColorPickerMock = () => (
-  <div style={{ position: "relative", width: 560, height: 420 }}>
-    <div style={{ position: "absolute", top: 0, left: 0 }}>
-      <BrowserWindow url="example.com/launch">
-        <div style={{ padding: "26px 32px" }}>
-          <div
-            style={{
-              display: "inline-block",
-              background: `${palette.lime}55`,
-              outline: `2.5px solid ${palette.primary}`,
-              borderRadius: 6,
-              padding: "8px 12px",
-              fontFamily: fontSans,
-              fontSize: 26,
-              fontWeight: 700,
-              letterSpacing: "-0.02em",
-              color: palette.ink,
-            }}
-          >
-            Ship it Friday
-          </div>
-          <TextLines widths={[420, 380, 340]} />
-          <div style={{ marginTop: 24, display: "flex", gap: 10 }}>
-            {["Get started", "Learn more"].map((label, i) => (
-              <span
-                key={label}
-                style={{
-                  fontFamily: fontSans,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  padding: "9px 18px",
-                  borderRadius: 8,
-                  ...(i === 0
-                    ? { background: palette.primary, color: palette.card }
-                    : {
-                        border: `1px solid ${palette.line}`,
-                        color: palette.muted,
-                      }),
-                }}
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
-      </BrowserWindow>
-      {/* eyedropper cue over the highlighted heading */}
-      <svg
-        width="34"
-        height="34"
-        viewBox="0 0 24 24"
-        fill="none"
-        style={{ position: "absolute", top: 118, left: 96 }}
-        aria-hidden="true"
-      >
-        <path
-          d="m2 22 1-1h3l9-9M3 21v-3l9-9m6.4-3.4 2-2a1.8 1.8 0 0 1 2.8 2.8l-2 2L18 12l-1 1-6-6 1-1 4.4-3.4Z"
-          stroke="#14171f"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill={palette.lime}
+    <Box x={480} y={56}>
+      <Headline size={60}>Capture the whole page.</Headline>
+      <div style={{ marginTop: 22 }}>
+        <Points
+          items={[
+            "Full scroll, one PNG",
+            "No stitching by hand",
+            "No watermark, no upload",
+          ]}
         />
-      </svg>
-    </div>
+      </div>
+    </Box>
 
-    <FloatCard label="Picked color" width={240}>
-      <div
+    {/* the saved file, on the backdrop the tool adds */}
+    <Box
+      x={480}
+      y={218}
+      w={728}
+      h={436}
+      style={{
+        background: palette.primary,
+        borderRadius: 12,
+        overflow: "hidden",
+      }}
+    >
+      <Box
+        x={204}
+        y={26}
+        w={320}
+        h={384}
         style={{
-          marginTop: 10,
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
+          background: palette.white,
+          borderRadius: 10,
+          overflow: "hidden",
+          boxShadow: shadow,
         }}
       >
-        <span
+        <div
           style={{
-            width: 34,
-            height: 34,
-            borderRadius: 8,
-            background: palette.primary,
-            outline: `1px solid ${palette.line}`,
-          }}
-        />
-        <span
-          style={{
-            fontFamily: fontMono,
-            fontSize: 16,
-            fontWeight: 600,
+            display: "flex",
+            gap: 6,
+            padding: "9px 12px",
+            background: palette.card,
           }}
         >
-          #2E7D5B
-        </span>
-      </div>
-      <div style={{ marginTop: 14, display: "grid", gap: 8 }}>
-        {[
-          { on: "on white", ratio: "5.0 : 1", badge: "AA", pass: true },
-          { on: "on black", ratio: "4.2 : 1", badge: "AA-L", pass: true },
-        ].map((row) => (
-          <div
-            key={row.on}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontFamily: fontMono,
-              fontSize: 13,
-              color: palette.muted,
-              whiteSpace: "nowrap",
-            }}
-          >
-            <span style={{ width: 64 }}>{row.on}</span>
-            <span style={{ color: palette.ink, fontWeight: 600 }}>
-              {row.ratio}
-            </span>
+          {[0, 1, 2].map((i) => (
             <span
-              style={{
-                marginLeft: "auto",
-                fontSize: 11,
-                fontWeight: 700,
-                color: "#14171f",
-                background: row.pass ? palette.lime : palette.secondary,
-                borderRadius: 999,
-                padding: "3px 8px",
-              }}
-            >
-              {row.badge}
-            </span>
-          </div>
-        ))}
-      </div>
-      <p
-        style={{
-          margin: "12px 0 0",
-          fontFamily: fontSans,
-          fontSize: 13,
-          color: palette.faint,
-        }}
-      >
-        6 colors on this page
-      </p>
-    </FloatCard>
-  </div>
-)
-
-/** Color Picker — the first page tool. */
-export const ColorPickerFrame = () => (
-  <FeatureLayout
-    kicker="Color Picker · reads the page"
-    headline="Pick any color."
-    bullets={[
-      "One click copies the hex",
-      "Every color on the page",
-      "Contrast checked for you",
-    ]}
-  >
-    <ColorPickerMock />
-  </FeatureLayout>
-)
-
-/* ---------------------------------------------------------------------------
- * Font Finder.
- * ------------------------------------------------------------------------- */
-
-const FontFinderMock = () => (
-  <div style={{ position: "relative", width: 560, height: 420 }}>
-    <div style={{ position: "absolute", top: 0, left: 0 }}>
-      <BrowserWindow url="example.com/docs">
-        <div style={{ padding: "26px 32px" }}>
-          <div
-            style={{
-              display: "inline-block",
-              background: `${palette.lime}55`,
-              outline: `2.5px solid ${palette.primary}`,
-              borderRadius: 6,
-              padding: "8px 14px",
-              fontFamily: fontSans,
-              fontSize: 26,
-              fontWeight: 600,
-              letterSpacing: "-0.02em",
-              color: palette.ink,
-            }}
-          >
-            Launch checklist
-          </div>
-          <TextLines widths={[430, 400, 420, 360]} />
-          <TextLines widths={[300]} marginTop={16} />
-        </div>
-      </BrowserWindow>
-    </div>
-
-    <FloatCard label="Font Finder" width={260}>
-      <div
-        style={{
-          marginTop: 10,
-          display: "flex",
-          alignItems: "center",
-          gap: 14,
-        }}
-      >
-        <span
-          style={{
-            fontFamily: fontSans,
-            fontSize: 44,
-            fontWeight: 600,
-            lineHeight: 1,
-            color: palette.ink,
-          }}
-        >
-          Aa
-        </span>
-        <div>
-          <p
-            style={{
-              margin: 0,
-              fontFamily: fontSans,
-              fontSize: 18,
-              fontWeight: 600,
-            }}
-          >
-            Inter
-          </p>
-          <p
-            style={{
-              margin: "2px 0 0",
-              fontFamily: fontMono,
-              fontSize: 12.5,
-              color: palette.muted,
-            }}
-          >
-            resolved, not a guess
-          </p>
-        </div>
-      </div>
-      <div style={{ marginTop: 14, display: "grid", gap: 7 }}>
-        {["Inter", "system-ui", "sans-serif"].map((family, i) => (
-          <div
-            key={family}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontFamily: fontMono,
-              fontSize: 13,
-              color: i === 0 ? palette.ink : palette.faint,
-              fontWeight: i === 0 ? 600 : 400,
-            }}
-          >
-            <span
+              key={i}
               style={{
                 width: 8,
                 height: 8,
-                borderRadius: 999,
-                background: i === 0 ? palette.lime : palette.line,
-                outline: i === 0 ? `1px solid ${palette.ink}` : "none",
+                borderRadius: 8,
+                background: palette.line,
               }}
             />
-            {family}
-          </div>
-        ))}
+          ))}
+        </div>
+        <div
+          style={{
+            transform: "scale(0.46)",
+            transformOrigin: "top left",
+            width: 696,
+          }}
+        >
+          <LongPage />
+        </div>
+      </Box>
+      <Box
+        x={20}
+        y={384}
+        style={{ ...mono, fontSize: 13, color: palette.card }}
+      >
+        launch-page.png
+      </Box>
+    </Box>
+
+    <Box
+      x={480}
+      y={678}
+      w={728}
+      style={{
+        ...Surface,
+        padding: 18,
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+      }}
+    >
+      <div style={{ display: "flex" }}>
+        <Key on>Full page</Key>
+        <Key>Visible area</Key>
       </div>
-      <p
+      <div style={{ display: "flex" }}>
+        <Key>Plain</Key>
+        <Key>Card</Key>
+        <Key on>Browser</Key>
+      </div>
+      <Key
+        on
         style={{
-          margin: "12px 0 0",
-          paddingTop: 10,
-          borderTop: `1px solid ${palette.lineSoft}`,
-          fontFamily: fontMono,
-          fontSize: 13,
-          color: palette.muted,
+          padding: "11px 18px",
+          background: palette.ink,
+          borderColor: palette.ink,
+          color: palette.lime,
         }}
       >
-        26px · 600 · 1.2
-      </p>
-    </FloatCard>
-  </div>
-)
-
-/** Font Finder — the second page tool. */
-export const FontFinderFrame = () => (
-  <FeatureLayout
-    kicker="Font Finder · reads the page"
-    headline="Which font is that?"
-    bullets={[
-      "The resolved font, not a guess",
-      "The stack behind it",
-      "Size, weight, line height",
-    ]}
-  >
-    <FontFinderMock />
-  </FeatureLayout>
+        Capture and download
+      </Key>
+    </Box>
+  </Canvas>
 )
 
 /* ---------------------------------------------------------------------------
- * Page Screenshot.
+ * Social preview: the same link as each place would show it.
  * ------------------------------------------------------------------------- */
 
-const PageScreenshotMock = () => (
-  <div style={{ position: "relative", width: 560, height: 420 }}>
-    {/* dashed full-page outline wrapping the browser window */}
+const ShareCard = ({
+  x,
+  y,
+  w,
+  image,
+  place,
+}: {
+  x: number
+  y: number
+  w: number
+  image: number
+  place: string
+}) => (
+  <Box x={x} y={y} w={w} style={Surface}>
     <div
       style={{
-        position: "absolute",
-        top: -14,
-        left: -14,
-        right: 64,
-        bottom: -14,
-        border: `2.5px dashed ${palette.primary}`,
-        borderRadius: 18,
-      }}
-    />
-    <span
-      style={{
-        position: "absolute",
-        top: -32,
-        left: 4,
-        fontFamily: fontMono,
-        fontSize: 12,
+        padding: "12px 16px",
+        fontSize: 14,
         fontWeight: 600,
-        letterSpacing: "0.08em",
-        textTransform: "uppercase",
-        color: palette.primary,
-        background: palette.card,
-        border: `1px solid ${palette.line}`,
-        borderRadius: 999,
-        padding: "5px 12px",
+        borderBottom: `1px solid ${palette.line}`,
       }}
     >
-      full page · beyond the fold
-    </span>
-    <div style={{ position: "absolute", top: 0, left: 0 }}>
-      <BrowserWindow url="example.com/launch" height={380}>
-        <div style={{ padding: "22px 32px" }}>
-          <span
-            style={{
-              display: "inline-block",
-              borderRadius: 6,
-              background: palette.secondary,
-              width: 220,
-              height: 26,
-            }}
-          />
-          <TextLines widths={[430, 400, 420]} />
-          <TextLines widths={[300, 380, 340]} marginTop={16} />
-          <TextLines widths={[400, 360]} marginTop={16} />
-        </div>
-      </BrowserWindow>
+      {place}
     </div>
+    <div
+      style={{
+        height: image,
+        background: palette.lime,
+        display: "grid",
+        placeItems: "center",
+      }}
+    >
+      <BrandMark size={Math.min(96, image * 0.55)} />
+    </div>
+    <div style={{ padding: "14px 16px 18px" }}>
+      <div style={{ fontSize: 12, color: palette.muted }}>example.com</div>
+      <div style={{ fontSize: 18, fontWeight: 600 }}>
+        Ship it Friday: the launch checklist
+      </div>
+      <div style={{ fontSize: 14, color: palette.muted }}>
+        Plan, build and ship in one weekend.
+      </div>
+    </div>
+  </Box>
+)
 
-    <FloatCard label="Page Screenshot" width={250}>
+export const OgPreviewFrame = () => (
+  <Canvas>
+    <ShareCard x={72} y={56} w={450} image={230} place="Facebook" />
+    <ShareCard x={546} y={110} w={360} image={180} place="LinkedIn" />
+    <ShareCard x={930} y={56} w={278} image={150} place="Slack" />
+
+    <Box x={72} y={562}>
+      <Headline size={60}>See the share card.</Headline>
+      <div style={{ marginTop: 22 }}>
+        <Points
+          items={[
+            "Image, title, description",
+            "Lengths checked",
+            "Missing tags flagged",
+          ]}
+        />
+      </div>
+    </Box>
+
+    <Box x={858} y={520} w={350} style={Surface}>
+      <AppHeader name="Open Graph Preview" />
+      <div style={{ padding: 16, display: "grid", gap: 10, fontSize: 14 }}>
+        {[
+          ["og:title", "36 / 60"],
+          ["og:description", "36 / 160"],
+          ["og:image", "1200 × 630"],
+        ].map(([tag, value]) => (
+          <div
+            key={tag}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{ ...mono, display: "flex", gap: 8, alignItems: "center" }}
+            >
+              <Check size={16} color={palette.primary} />
+              {tag}
+            </span>
+            <span style={{ color: palette.muted }}>{value}</span>
+          </div>
+        ))}
+      </div>
+    </Box>
+  </Canvas>
+)
+
+/* ---------------------------------------------------------------------------
+ * JSON Editor: the whole workbench, split in two, wall to wall.
+ * ------------------------------------------------------------------------- */
+
+const formatted = [
+  "{",
+  '  "invoice": {',
+  '    "number": "INV-2026-0042",',
+  '    "issued": "2026-12-20",',
+  '    "total": 1240.00,',
+  '    "items": [',
+  '      { "name": "Landing page", "rate": 60 },',
+  '      { "name": "Brand refresh", "rate": 40 }',
+  "    ]",
+  "  }",
+  "}",
+]
+
+const Code = ({ lines }: { lines: string[] }) => (
+  <div style={{ ...mono, fontSize: 16, lineHeight: 1.75, padding: "14px 0" }}>
+    {lines.map((line, i) => (
       <div
+        key={i}
         style={{
-          marginTop: 10,
           display: "flex",
-          alignItems: "center",
-          gap: 10,
-          fontFamily: fontSans,
-          fontSize: 15,
-          fontWeight: 600,
-          color: "#14171f",
-          background: palette.lime,
-          borderRadius: 8,
-          padding: "10px 14px",
+          gap: 16,
+          padding: "0 16px",
+          whiteSpace: "pre",
         }}
       >
-        <Camera className="size-4" aria-hidden="true" />
-        Capture full page
+        <span style={{ width: 20, textAlign: "right", color: palette.faint }}>
+          {i + 1}
+        </span>
+        {line}
+      </div>
+    ))}
+  </div>
+)
+
+export const FormattersFrame = () => (
+  <Canvas>
+    <Box x={72} y={50}>
+      <Headline size={56}>Paste it, fix it, copy it.</Headline>
+      <div style={{ marginTop: 20 }}>
+        <Points
+          items={[
+            "A real code editor",
+            "Errors at the exact line",
+            "JSON ↔ YAML, cURL → fetch",
+          ]}
+        />
+      </div>
+    </Box>
+
+    <Box x={72} y={214} w={1136} h={620} style={Surface}>
+      <AppHeader name="JSON Editor">
+        <Key>Paste</Key>
+        <Key>Minify</Key>
+        <Key on>Copy</Key>
+      </AppHeader>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "430px 1fr",
+          height: 502,
+        }}
+      >
+        <div
+          style={{
+            ...mono,
+            fontSize: 16,
+            lineHeight: 1.75,
+            padding: 16,
+            color: palette.muted,
+            borderRight: `1px solid ${palette.line}`,
+            wordBreak: "break-all",
+          }}
+        >
+          {
+            '{"invoice":{"number":"INV-2026-0042","issued":"2026-12-20","total":1240.00,"items":[{"name":"Landing page","rate":60},{"name":"Brand refresh","rate":40}]}}'
+          }
+        </div>
+        <div style={{ background: palette.white }}>
+          <Code lines={formatted} />
+        </div>
       </div>
       <div
         style={{
-          marginTop: 12,
           display: "flex",
           alignItems: "center",
           gap: 8,
-          fontFamily: fontMono,
+          padding: "0 16px",
+          height: 40,
+          borderTop: `1px solid ${palette.line}`,
           fontSize: 13,
-          color: palette.muted,
+          color: palette.primary,
         }}
       >
-        <Check
-          className="size-4"
-          style={{ color: palette.success }}
-          aria-hidden="true"
-        />
-        launch-page.png
+        <Check size={16} /> Valid JSON
       </div>
-      <p
-        style={{
-          margin: "6px 0 0",
-          fontFamily: fontMono,
-          fontSize: 12.5,
-          color: palette.faint,
-        }}
-      >
-        1440 × 3,840 · one PNG
-      </p>
-    </FloatCard>
-  </div>
-)
-
-/** Page Screenshot — the third page tool. */
-export const PageScreenshotFrame = () => (
-  <FeatureLayout
-    kicker="Page Screenshot · reads the page"
-    headline="Capture the whole page."
-    bullets={[
-      "Full scroll, one PNG",
-      "No stitching by hand",
-      "No watermark, no upload",
-    ]}
-  >
-    <PageScreenshotMock />
-  </FeatureLayout>
+    </Box>
+  </Canvas>
 )
 
 /* ---------------------------------------------------------------------------
- * Open Graph Preview.
+ * JWT Decoder: the colored token first, then what each part says.
  * ------------------------------------------------------------------------- */
 
-const OgPreviewMock = () => (
-  <div style={{ position: "relative", width: 560, height: 420 }}>
-    <div style={{ position: "absolute", top: 12, left: 0 }}>
-      <BrowserWindow url="example.com/launch" height={360}>
-        <div style={{ padding: "24px 32px" }}>
-          <span
-            style={{
-              display: "inline-block",
-              borderRadius: 6,
-              background: palette.secondary,
-              width: 260,
-              height: 24,
-            }}
-          />
-          <TextLines widths={[420, 390, 340]} />
-          <div style={{ marginTop: 22, display: "grid", gap: 10 }}>
-            <span
-              style={{
-                fontFamily: fontMono,
-                fontSize: 13,
-                color: palette.muted,
-                background: palette.paper,
-                border: `1px solid ${palette.line}`,
-                borderRadius: 6,
-                padding: "10px 14px",
-              }}
-            >
-              &lt;meta property=&quot;og:title&quot; …&gt;
-            </span>
-            <span
-              style={{
-                fontFamily: fontMono,
-                fontSize: 13,
-                color: palette.muted,
-                background: palette.paper,
-                border: `1px solid ${palette.line}`,
-                borderRadius: 6,
-                padding: "10px 14px",
-              }}
-            >
-              &lt;meta property=&quot;og:image&quot; …&gt;
-            </span>
-          </div>
-        </div>
-      </BrowserWindow>
-    </div>
-
-    {/* the share card the tool renders */}
-    <div
+export const JwtFrame = () => (
+  <Canvas>
+    <Box
+      x={72}
+      y={48}
+      w={1136}
+      h={270}
       style={{
-        position: "absolute",
-        right: 0,
-        bottom: 0,
-        width: 320,
-        borderRadius: 12,
-        border: `1px solid ${palette.line}`,
-        background: palette.white,
-        boxShadow: "0 24px 48px -24px rgba(20,23,31,0.4)",
-        overflow: "hidden",
+        ...Surface,
+        background: palette.ink,
+        borderColor: palette.ink,
+        padding: "30px 36px",
       }}
     >
       <div
         style={{
-          height: 132,
-          background: palette.lime,
-          display: "grid",
-          placeItems: "center",
+          ...mono,
+          fontSize: 36,
+          lineHeight: 1.5,
+          wordBreak: "break-all",
         }}
       >
-        <BrandMark size={72} />
+        <span style={{ color: palette.lime }}>
+          eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
+        </span>
+        <span style={{ color: palette.paper }}>
+          .eyJzdWIiOiJ1c2VyXzgyNDEiLCJyb2xlIjoiZWRpdG9yIiwiZXhwIjoxODAxMjY3MjAwfQ
+        </span>
+        <span style={{ color: palette.faint }}>
+          .SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+        </span>
       </div>
-      <div style={{ padding: "14px 16px 16px" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            fontFamily: fontMono,
-            fontSize: 12,
-            color: palette.faint,
-          }}
-        >
-          <span
-            style={{
-              width: 12,
-              height: 12,
-              borderRadius: 4,
-              background: palette.lime,
-              outline: `1px solid ${palette.line}`,
-            }}
-          />
-          example.com
-        </div>
-        <p
-          style={{
-            margin: "6px 0 0",
-            fontFamily: fontSans,
-            fontSize: 16,
-            fontWeight: 600,
-            lineHeight: 1.3,
-            color: palette.ink,
-          }}
-        >
-          Ship it Friday — the launch checklist
-        </p>
-        <p
-          style={{
-            margin: "4px 0 0",
-            fontFamily: fontSans,
-            fontSize: 13.5,
-            lineHeight: 1.4,
-            color: palette.muted,
-          }}
-        >
-          Plan, build and ship your side project in one weekend.
-        </p>
-        <div
-          style={{
-            marginTop: 12,
-            display: "flex",
-            gap: 6,
-            fontFamily: fontMono,
-            fontSize: 11.5,
-            color: palette.muted,
-          }}
-        >
-          {["title 41/60", "description 68/160"].map((chip) => (
-            <span
-              key={chip}
-              style={{
-                border: `1px solid ${palette.line}`,
-                borderRadius: 999,
-                padding: "4px 10px",
-                background: palette.card,
-              }}
-            >
-              {chip} ✓
-            </span>
-          ))}
-        </div>
+    </Box>
+
+    <Box x={72} y={354} w={440}>
+      <Headline size={54}>What&apos;s inside a token.</Headline>
+      <div style={{ marginTop: 30 }}>
+        <Points
+          column
+          items={[
+            "Header, payload, claims",
+            "Expiry in plain words",
+            "Decoded in your tab",
+          ]}
+        />
       </div>
-    </div>
-  </div>
-)
+    </Box>
 
-/** Open Graph Preview — the popup's share-card checker. */
-export const OgPreviewFrame = () => (
-  <FeatureLayout
-    kicker="Open Graph Preview · in the popup"
-    headline="See the share card."
-    bullets={[
-      "Image, title, description",
-      "Lengths checked",
-      "Missing tags flagged",
-    ]}
-  >
-    <OgPreviewMock />
-  </FeatureLayout>
-)
-
-/* ---------------------------------------------------------------------------
- * Website tools.
- * ------------------------------------------------------------------------- */
-
-type Token = { text: string; color?: string; weight?: number }
-
-const codeLines: Token[][] = [
-  [{ text: "{" }],
-  [{ text: '  "invoice": ', color: palette.ink, weight: 600 }, { text: "{" }],
-  [
-    { text: '    "number": ', color: palette.ink, weight: 600 },
-    { text: '"INV-2026-0042",', color: palette.info },
-  ],
-  [
-    { text: '    "issued": ', color: palette.ink, weight: 600 },
-    { text: '"2026-12-20",', color: palette.info },
-  ],
-  [
-    { text: '    "total": ', color: palette.ink, weight: 600 },
-    { text: "1240.00,", color: palette.success },
-  ],
-  [
-    { text: '    "currency": ', color: palette.ink, weight: 600 },
-    { text: '"USD",', color: palette.info },
-  ],
-  [{ text: '    "items": ', color: palette.ink, weight: 600 }, { text: "[" }],
-  [
-    { text: "      { ", color: palette.faint },
-    { text: '"name": ', color: palette.ink, weight: 600 },
-    { text: '"Landing page", ', color: palette.info },
-    { text: '"rate": ', color: palette.ink, weight: 600 },
-    { text: "60 ", color: palette.success },
-    { text: "}," },
-  ],
-  [
-    { text: "      { ", color: palette.faint },
-    { text: '"name": ', color: palette.ink, weight: 600 },
-    { text: '"Brand refresh", ', color: palette.info },
-    { text: '"rate": ', color: palette.ink, weight: 600 },
-    { text: "40 ", color: palette.success },
-    { text: "}" },
-  ],
-  [{ text: "    ]" }],
-  [{ text: "  }" }],
-  [{ text: "}" }],
-]
-
-const EditorMock = () => (
-  <div
-    style={{
-      width: 540,
-      borderRadius: 12,
-      border: `1px solid ${palette.line}`,
-      background: palette.card,
-      overflow: "hidden",
-      boxShadow: "0 32px 64px -32px rgba(20,23,31,0.35)",
-    }}
-  >
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        padding: "12px 16px",
-        borderBottom: `1px solid ${palette.line}`,
-        background: palette.card,
-      }}
-    >
-      <span
+    <Box x={548} y={354} w={660} h={480} style={Surface}>
+      <AppHeader name="JWT Decoder">
+        <Key>Paste</Key>
+      </AppHeader>
+      <div
         style={{
-          fontFamily: fontMono,
-          fontSize: 15,
-          fontWeight: 600,
-          color: palette.ink,
-          background: palette.paper,
-          border: `1px solid ${palette.line}`,
-          borderRadius: 6,
-          padding: "6px 12px",
+          padding: "18px 22px",
+          fontSize: 14,
+          color: palette.primary,
+          display: "flex",
+          gap: 8,
+          borderBottom: `1px solid ${palette.line}`,
         }}
       >
-        invoice-api.json
-      </span>
-      <span
-        style={{
-          fontFamily: fontMono,
-          fontSize: 13,
-          fontWeight: 600,
-          color: palette.muted,
-          padding: "6px 10px",
-          borderRadius: 6,
-        }}
-      >
-        output.yaml
-      </span>
-    </div>
-
-    <div
-      style={{
-        padding: "18px 0",
-        fontFamily: fontMono,
-        fontSize: 17,
-        lineHeight: 1.65,
-      }}
-    >
-      {codeLines.map((line, i) => (
+        <Check size={18} /> Not expired · 29 days left
+      </div>
+      <div style={{ display: "flex", padding: "12px 22px" }}>
+        <Key on>Payload</Key>
+        <Key>Header</Key>
+      </div>
+      {[
+        ["sub", "user_8241"],
+        ["role", "editor"],
+        ["exp", "1801267200"],
+      ].map(([claim, value]) => (
         <div
-          key={i}
+          key={claim}
           style={{
-            display: "flex",
-            gap: 18,
-            padding: "0 18px",
-            background: i === 2 ? palette.accentWash : "transparent",
-            whiteSpace: "pre",
+            ...mono,
+            display: "grid",
+            gridTemplateColumns: "150px 1fr",
+            padding: "17px 22px",
+            fontSize: 18,
+            borderBottom: `1px solid ${palette.lineSoft}`,
           }}
         >
-          <span style={{ color: palette.faint, width: 22, textAlign: "right" }}>
-            {i + 1}
-          </span>
-          <span>
-            {line.map((token, j) => (
-              <span
-                key={j}
-                style={{
-                  color: token.color ?? palette.muted,
-                  fontWeight: token.weight ?? 400,
-                }}
-              >
-                {token.text}
-              </span>
-            ))}
-          </span>
-        </div>
-      ))}
-    </div>
-
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        padding: "12px 18px",
-        borderTop: `1px solid ${palette.line}`,
-        fontFamily: fontMono,
-        fontSize: 14,
-        color: palette.muted,
-      }}
-    >
-      <span
-        style={{
-          width: 9,
-          height: 9,
-          borderRadius: 999,
-          background: palette.success,
-        }}
-      />
-      Valid JSON · 12 lines · formatted with 2-space indent
-    </div>
-  </div>
-)
-
-/** Formatters & converters — website. */
-export const FormattersFrame = () => (
-  <FeatureLayout
-    kicker="Formatters · website"
-    headline="Paste it, fix it, copy it."
-    bullets={[
-      "A real code editor",
-      "Errors at the exact line",
-      "JSON ↔ YAML, cURL → fetch",
-    ]}
-  >
-    <EditorMock />
-  </FeatureLayout>
-)
-
-/* ---------------------------------------------------------------------------
- * JWT decoder.
- * ------------------------------------------------------------------------- */
-
-const claims: [string, string, string][] = [
-  ["alg", "HS256", "header"],
-  ["sub", "user_8241", "payload"],
-  ["name", "Tonmoy Deb", "payload"],
-  ["exp", "valid for 29 more days", "payload"],
-]
-
-const JwtMock = () => (
-  <div style={{ width: 520, display: "grid", gap: 18 }}>
-    <div
-      style={{
-        display: "flex",
-        borderRadius: 10,
-        border: `1px solid ${palette.line}`,
-        overflow: "hidden",
-        fontFamily: fontMono,
-        fontSize: 13,
-        lineHeight: 1.6,
-        color: "#14171f",
-        boxShadow: "0 24px 48px -24px rgba(20,23,31,0.35)",
-      }}
-    >
-      <span
-        style={{
-          flex: 1.1,
-          background: palette.info,
-          padding: "12px 14px",
-          wordBreak: "break-all",
-        }}
-      >
-        eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
-      </span>
-      <span
-        style={{
-          flex: 1.6,
-          background: palette.lime,
-          padding: "12px 14px",
-          wordBreak: "break-all",
-        }}
-      >
-        eyJzdWIiOiJ1c2VyXzgyNDEiLCJuYW1lIjoiVG9ubW95IERlYiJ9
-      </span>
-      <span
-        style={{
-          flex: 1,
-          background: palette.secondary,
-          padding: "12px 14px",
-          wordBreak: "break-all",
-          color: palette.muted,
-        }}
-      >
-        SflKxwRJSmeKKM2P…
-      </span>
-    </div>
-
-    <div
-      style={{
-        borderRadius: 10,
-        border: `1px solid ${palette.line}`,
-        background: palette.card,
-        overflow: "hidden",
-      }}
-    >
-      {claims.map(([key, value, seg], i) => (
-        <div
-          key={key}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-            padding: "13px 18px",
-            borderBottom:
-              i < claims.length - 1 ? `1px solid ${palette.lineSoft}` : "none",
-            fontFamily: fontSans,
-            fontSize: 17,
-          }}
-        >
-          <span
-            style={{
-              fontFamily: fontMono,
-              fontSize: 13,
-              fontWeight: 600,
-              color: seg === "payload" ? "#14171f" : palette.paperOnDark,
-              background: seg === "payload" ? palette.lime : palette.info,
-              borderRadius: 999,
-              padding: "3px 10px",
-              width: 74,
-              textAlign: "center",
-              flexShrink: 0,
-            }}
-          >
-            {seg}
-          </span>
-          <span
-            style={{
-              fontFamily: fontMono,
-              fontWeight: 600,
-              color: palette.ink,
-              width: 56,
-            }}
-          >
-            {key}
-          </span>
+          <span style={{ fontWeight: 600 }}>{claim}</span>
           <span style={{ color: palette.muted }}>{value}</span>
         </div>
       ))}
-    </div>
-  </div>
-)
-
-/** JWT decoder — website. */
-export const JwtFrame = () => (
-  <FeatureLayout
-    kicker="Tokens · website"
-    headline="What's inside a token."
-    bullets={[
-      "Header, payload, claims",
-      "Expiry in plain words",
-      "Decoded in your tab",
-    ]}
-  >
-    <JwtMock />
-  </FeatureLayout>
+    </Box>
+  </Canvas>
 )
 
 /* ---------------------------------------------------------------------------
- * Spreadsheet viewers.
+ * CSV and Excel: the grid is the picture; it runs off the sheet.
  * ------------------------------------------------------------------------- */
 
-const sheetRows: [string, string, string, string][] = [
-  ["Landing page build", "18", "60.00", "1,080.00"],
-  ["Brand refresh", "4", "40.00", "160.00"],
-  ["API integration", "22", "60.00", "1,320.00"],
-  ["QA & handover", "6", "45.00", "270.00"],
-  ["Documentation", "3", "45.00", "135.00"],
-  ["Deployment", "2", "60.00", "120.00"],
+const items = [
+  "Landing page build",
+  "Brand refresh",
+  "API integration",
+  "QA and handover",
+  "Documentation",
+  "Deployment",
+  "Design review",
+  "Analytics setup",
+  "Copywriting",
+  "Support",
 ]
+const hours = [18, 4, 22, 6, 3, 2, 5, 8, 7, 4]
+const columns = "64px 340px 150px 150px 190px 200px 200px"
 
-const SheetMock = () => (
-  <div
-    style={{
-      width: 540,
-      borderRadius: 12,
-      border: `1px solid ${palette.line}`,
-      background: palette.card,
-      overflow: "hidden",
-      boxShadow: "0 32px 64px -32px rgba(20,23,31,0.35)",
-    }}
-  >
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        padding: "12px 18px",
-        borderBottom: `1px solid ${palette.line}`,
-        fontFamily: fontMono,
-        fontSize: 15,
-        fontWeight: 600,
-      }}
-    >
-      quarterly-report.csv
-      <span
-        style={{
-          marginLeft: "auto",
-          fontFamily: fontMono,
-          fontSize: 12.5,
-          fontWeight: 600,
-          color: "#14171f",
-          background: palette.lime,
-          borderRadius: 999,
-          padding: "4px 10px",
-        }}
-      >
-        opened locally
-      </span>
-    </div>
+export const SpreadsheetsFrame = () => (
+  <Canvas>
+    <Box x={0} y={0} w={1280} h={232} style={{ background: palette.ink }}>
+      <Box x={72} y={48}>
+        <BrandLockup markSize={34} fontSize={23} color={palette.paper} />
+        <Headline size={56} color={palette.paper} style={{ marginTop: 22 }}>
+          Spreadsheets, no upload.
+        </Headline>
+      </Box>
+      <Box x={900} y={74}>
+        <Points
+          column
+          color={palette.paper}
+          items={[
+            "CSV and .xlsx",
+            "Sort, search, scan",
+            "The file never leaves",
+          ]}
+        />
+      </Box>
+    </Box>
 
-    <table
-      style={{
-        width: "100%",
-        borderCollapse: "collapse",
-        fontFamily: fontSans,
-        fontSize: 16,
-      }}
-    >
-      <thead>
-        <tr
+    <Box x={0} y={232} w={1280}>
+      <AppHeader name="CSV Editor">
+        <span
           style={{
-            background: palette.secondary,
-            color: palette.ink,
-            textAlign: "left",
+            ...mono,
+            fontWeight: 400,
+            color: palette.muted,
+            marginRight: 12,
           }}
         >
-          {["Item", "Hours", "Rate", "Total"].map((head, i) => (
-            <th
-              key={head}
+          quarterly-report.csv
+        </span>
+        <Key>Open</Key>
+        <Key on>Download</Key>
+      </AppHeader>
+      {[
+        ["", "Item", "Hours", "Rate", "Total", "Status", "Due"],
+        ...items.map((item, i) => [
+          String(i + 1),
+          item,
+          String(hours[i]),
+          "60.00",
+          `${(hours[i]! * 60).toLocaleString("en-US")}.00`,
+          i % 3 ? "Paid" : "Sent",
+          `2026-12-${10 + i}`,
+        ]),
+      ].map((row, r) => (
+        <div
+          key={r}
+          style={{
+            display: "grid",
+            gridTemplateColumns: columns,
+            height: 47,
+            background:
+              r === 0
+                ? palette.secondary
+                : r === 3
+                  ? palette.accentWash
+                  : palette.white,
+            borderBottom: `1px solid ${palette.line}`,
+            fontSize: 17,
+            fontWeight: r === 0 ? 600 : 400,
+          }}
+        >
+          {row.map((cell, c) => (
+            <div
+              key={c}
               style={{
-                padding: "12px 16px",
-                fontWeight: 600,
-                borderBottom: `1px solid ${palette.line}`,
-                textAlign: i > 0 ? "right" : "left",
-                fontFamily: fontMono,
-                fontSize: 13.5,
-                color: palette.muted,
+                padding: "0 16px",
+                display: "flex",
+                alignItems: "center",
+                borderRight: `1px solid ${palette.line}`,
+                color: c === 0 ? palette.faint : palette.ink,
+                justifyContent: c > 1 && c < 5 ? "flex-end" : "flex-start",
               }}
             >
-              {head}
-            </th>
+              {cell}
+            </div>
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {sheetRows.map(([item, hours, rate, total], i) => (
-          <tr
-            key={item}
-            style={{
-              background:
-                i === 2
-                  ? `${palette.lime}33`
-                  : i % 2 === 0
-                    ? palette.card
-                    : palette.paper,
-            }}
-          >
-            <td
-              style={{
-                padding: "11px 16px",
-                borderBottom: `1px solid ${palette.lineSoft}`,
-                fontWeight: i === 2 ? 600 : 400,
-              }}
-            >
-              {item}
-            </td>
-            {[hours, rate, total].map((value, j) => (
-              <td
-                key={j}
-                style={{
-                  padding: "11px 16px",
-                  borderBottom: `1px solid ${palette.lineSoft}`,
-                  textAlign: "right",
-                  fontFamily: fontMono,
-                  fontSize: 15,
-                  color: j === 2 ? palette.ink : palette.muted,
-                }}
-              >
-                {value}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <div
-      style={{
-        padding: "12px 18px",
-        borderTop: `1px solid ${palette.line}`,
-        fontFamily: fontMono,
-        fontSize: 14,
-        color: palette.muted,
-      }}
-    >
-      6 rows · sorted by Total ↓ · nothing was uploaded
-    </div>
-  </div>
-)
-
-/** CSV & Excel viewers — website. */
-export const SpreadsheetsFrame = () => (
-  <FeatureLayout
-    kicker="Spreadsheets · website"
-    headline="Spreadsheets, no upload."
-    bullets={["CSV and .xlsx", "Sort, search, scan", "The file never leaves"]}
-  >
-    <SheetMock />
-  </FeatureLayout>
+        </div>
+      ))}
+    </Box>
+  </Canvas>
 )
