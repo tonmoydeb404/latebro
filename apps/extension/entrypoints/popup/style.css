@@ -5,10 +5,14 @@
 
 html,
 body {
-  width: 360px;
-  height: 600px;
   margin: 0;
   overflow: hidden;
+}
+
+html[data-ready],
+html[data-ready] body {
+  width: 360px;
+  height: 600px;
 }
 
 body {

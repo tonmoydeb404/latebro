@@ -2,12 +2,29 @@ import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "wxt"
 import { brand } from "./lib/brand"
 
+/**
+ * Chrome refuses to inject a script holding Unicode noncharacters ("It isn't
+ * UTF-8 encoded"), and some parsers in the editor bundle contain them. Written
+ * as escapes they mean the same thing.
+ */
+const escapeNoncharacters = {
+  name: "latebro:escape-noncharacters",
+  generateBundle(_: unknown, bundle: Record<string, object>) {
+    for (const file of Object.values(bundle) as { code?: string }[]) {
+      file.code = file.code?.replace(
+        /[\uFDD0-\uFDEF\uFFFE\uFFFF]/g,
+        (c) => `\\u${c.charCodeAt(0).toString(16)}`
+      )
+    }
+  },
+}
+
 export default defineConfig({
   modules: ["@wxt-dev/module-react", "@wxt-dev/auto-icons"],
   // MV3 everywhere (Firefox defaults to MV2 in WXT).
   manifestVersion: 3,
   dev: { server: { port: 3001 } },
-  vite: () => ({ plugins: [tailwindcss()] }),
+  vite: () => ({ plugins: [tailwindcss(), escapeNoncharacters] }),
   // Artifact names come from brand.json: <slug>-<version>-<browser>.zip
   zip: {
     artifactTemplate: `${brand.slug}-{{version}}-{{browser}}.zip`,

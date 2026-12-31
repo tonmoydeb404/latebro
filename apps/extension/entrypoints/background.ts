@@ -1,7 +1,7 @@
 import { brand } from "../lib/brand"
 import { launchColorPicker } from "../lib/color-picker"
 import { stopActivePageTool } from "../lib/page-tools"
-import { captureTab } from "../lib/screenshot"
+import { blobToUrl, captureTab } from "../lib/screenshot"
 import { queueScratchpadNote } from "@workspace/tools/lib/scratchpad-inbox"
 import { SITE_URL } from "@workspace/tools/lib/site"
 
@@ -100,6 +100,23 @@ export default defineBackground(() => {
   // Popup -> background: the capture must outlive the popup.
   browser.runtime.onMessage.addListener((msg: unknown, sender) => {
     const m = msg as { type?: string; opts?: Parameters<typeof captureTab>[0] }
+    if (m?.type === "latebro:open-document") {
+      const { tabId } = m as { tabId?: number }
+      if (!tabId) return
+      browser.scripting
+        .executeScript({ target: { tabId }, files: ["/document.js"] })
+        .catch(shortcutFailed)
+      return
+    }
+    if (m?.type === "latebro:download") {
+      // From the in-page editor: a sandboxed page can't download by itself.
+      const { filename, text } = m as { filename?: string; text?: string }
+      if (!filename || typeof text !== "string") return
+      return blobToUrl(new Blob([text], { type: "application/octet-stream" }))
+        .then((url) => browser.downloads.download({ url, filename }))
+        .then(() => true)
+        .catch(() => false)
+    }
     if (m?.type === "latebro:pick-color") {
       // "Pick again" from the in-page tool window. The popup is closed by now;
       // activeTab is still granted while the panel click is fresh.
