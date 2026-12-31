@@ -108,7 +108,7 @@ const FamilyCard = ({
     >
       <AccordionTrigger
         title={`See ${g.family} details`}
-        className="gap-3 rounded-none border-0 px-3 py-2.5 hover:no-underline"
+        className="items-center gap-3 rounded-none border-0 px-3 py-2.5 hover:no-underline"
         onMouseEnter={() => onHover(g.family)}
         onMouseLeave={() => onHover(null)}
       >
