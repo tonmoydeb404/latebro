@@ -19,7 +19,7 @@ const GROUPS = [
     id: "extension",
     title: "Extension",
     blurb:
-      "The extension's own story: the popup, then the tools that read the page — Color Picker, Font Finder, Page Screenshot and Open Graph Preview. Chrome takes up to five screenshots per listing, so pair these with one website shot for the full picture.",
+      "Upload the listing cover first. Then the popup and the tools that read the page — Color Picker, Font Finder, Page Screenshot and Open Graph Preview. Chrome takes up to five screenshots per listing, so pair these with one website shot for the full picture.",
   },
   {
     id: "website",
@@ -29,9 +29,9 @@ const GROUPS = [
   },
   {
     id: "tiles",
-    title: "Cover & promo tiles",
+    title: "Promo tiles",
     blurb:
-      "The listing cover, then Chrome's small tile (440×280 — listings without one rank lower in search) and marquee (1400×560, for featured placements), plus the website's Open Graph image (1200×630) for apps/web/public/og.png.",
+      "Chrome's small tile (440×280 — listings without one rank lower in search) and marquee (1400×560, for featured placements), plus the website's Open Graph image (1200×630) for apps/web/public/og.png.",
   },
 ] as const
 

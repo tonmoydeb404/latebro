@@ -1,10 +1,5 @@
 import type { ComponentType } from "react"
-import {
-  HeroFrame,
-  MarqueeTileFrame,
-  OgFrame,
-  SmallTileFrame,
-} from "./store-frames"
+import { MarqueeTileFrame, OgFrame, SmallTileFrame } from "./store-frames"
 import {
   ColorPickerFrame,
   FontFinderFrame,
@@ -15,6 +10,7 @@ import {
   PopupFrame,
   SpreadsheetsFrame,
 } from "./feature-frames"
+import { HeroFrame } from "./cover-frame"
 import { makeLogoFrame } from "./logo"
 
 export type ScreenshotAsset = {
@@ -118,6 +114,15 @@ export const SCREENSHOT_ASSETS: ScreenshotAsset[] = [
     Component: makeLogoFrame(512),
   },
   {
+    id: "hero",
+    name: "Listing cover",
+    group: "extension",
+    width: 1280,
+    height: 800,
+    note: "Upload first on both stores — Chrome & Firefox",
+    Component: HeroFrame,
+  },
+  {
     id: "ext-popup",
     name: "Popup",
     group: "extension",
@@ -188,15 +193,6 @@ export const SCREENSHOT_ASSETS: ScreenshotAsset[] = [
     height: 800,
     note: "Website — CSV & Excel viewers",
     Component: SpreadsheetsFrame,
-  },
-  {
-    id: "hero",
-    name: "Listing cover",
-    group: "tiles",
-    width: 1280,
-    height: 800,
-    note: "Upload first on both stores — Chrome & Firefox",
-    Component: HeroFrame,
   },
   {
     id: "small-tile",
