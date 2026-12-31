@@ -4,6 +4,33 @@ All notable changes to Latebro, newest first. Versions match the released
 extension version (`brand.json`); the website renders this file at `/changelog`
 and the extension shows the newest entry after every update.
 
+## [1.2.1] - 2026-12-31
+
+### Added
+- Extension: clicking the toolbar icon on a JSON or XML document turns that
+  tab into an editor, so the address stays the same. It has a code editor,
+  the searchable tree view, format, minify, JSON ↔ XML conversion, copy and
+  download. Only `activeTab` is used, so there are no new permissions.
+- Website: a new XML Formatter tool with format, minify, validation and a
+  JSON preview. Formatting only changes the whitespace between tags, so
+  comments, CDATA, the declaration and element text are kept.
+- Phone Number Generator: pick a mobile operator (SIM) for 13 countries —
+  generated numbers use that operator's prefix and each row shows it.
+
+### Changed
+- Extension: page tools on local files or browser pages now explain why they
+  can't run and how to fix it, instead of showing raw permission errors.
+- Extension: the color-picker and capture keyboard shortcuts mark the toolbar
+  icon when they fail instead of failing silently.
+
+### Fixed
+- CSV Editor and Excel Viewer: the editable grid fills the full height
+  instead of half the screen.
+- Extension: the popup no longer flashes when it closes to hand a JSON or
+  XML document to the in-place editor.
+- Font Inspector: the share button and the chevron in a family card align as
+  one cluster, vertically centered.
+
 ## [1.2.0] - 2026-12-28
 
 ### Changed
